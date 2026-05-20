@@ -18,7 +18,7 @@ public sealed class PulseaudioFeature : IFeature
                     return Task.FromResult(new DescribedValue<bool>(false, "$XDG_RUNTIME_DIR is not set"));
                 var runtimeDir = featureContext.EnvironmentVariableProvider.GetVariableValue("XDG_RUNTIME_DIR");
                 var pulseSocketPath = Path.Combine(runtimeDir, "pulse", "native");
-                return Task.FromResult(!Directory.Exists(pulseSocketPath)
+                return Task.FromResult(!File.Exists(pulseSocketPath)
                     ? new DescribedValue<bool>(false, $"Socket path \"{pulseSocketPath}\" does not exist")
                     : new DescribedValue<bool>(true, $"Socket path \"{pulseSocketPath}\" exists"));
             }
