@@ -9,4 +9,6 @@ public sealed record StartContainerSocketMessage() : SocketMessage(SocketMessage
     [JsonPropertyName("uid")] public required uint Uid { init; get; }
 
     [JsonPropertyName("gid")] public required uint Gid { init; get; }
+    
+    [JsonPropertyName("env")] public required IDictionary<string, string> Environment { init; get; }
 }

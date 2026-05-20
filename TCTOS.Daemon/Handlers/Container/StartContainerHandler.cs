@@ -24,7 +24,7 @@ public sealed class StartContainerHandler(DiContainer container) : IMessageHandl
         var featureProvider = container.Get<IFeatureProvider>();
         var featureRunner = container.Get<IFeatureRunner>();
         var fileSystem = container.Get<IFileSystem>();
-        var variableProvider = container.Get<IEnvironmentVariableProvider>();
+        var variableProvider = new WrappingEnvironmentVariableProvider(startMessage.Environment);
         var runner = container.Get<ICommandRunner>();
         var backgroundRunner = container.Get<IBackgroundCommandRunner>();
 

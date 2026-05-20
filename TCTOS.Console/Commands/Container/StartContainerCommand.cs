@@ -22,7 +22,8 @@ public sealed class StartContainerCommand()
         {
             ContainerName = containerName,
             Gid = userInformationCollector.GetGid(),
-            Uid = userInformationCollector.GetUid()
+            Uid = userInformationCollector.GetUid(),
+            Environment = GetAllEnvironmentVariables()
         });
         
         var response = plain
@@ -30,6 +31,14 @@ public sealed class StartContainerCommand()
             : await Spectre.Console.SpinnerExtensions.Spinner(task);
         
         response.ExitOnError();
+    }
 
+    private static Dictionary<string, string> GetAllEnvironmentVariables()
+    {
+        Dictionary<string, string> vars = [];
+        var rawVars = Environment.GetEnvironmentVariables();
+        foreach (string key in rawVars.Keys)
+            vars[key] = (string)rawVars[key]!;
+        return vars;
     }
 }

@@ -14,7 +14,8 @@ public class StartContainerTests : TestBase
         {
             ContainerName = TestHelper.DefaultContainerName,
             Uid = 1000,
-            Gid = 100
+            Gid = 100,
+            Environment = new Dictionary<string, string>()
         });
         response.Error.Should().Contain("does not exist");
     }
@@ -32,7 +33,8 @@ public class StartContainerTests : TestBase
         {
             ContainerName = TestHelper.DefaultContainerName,
             Uid = 1000,
-            Gid = 100
+            Gid = 100,
+            Environment = new Dictionary<string, string>()
         });
         response.Error.Should().BeNull();
     }
@@ -47,7 +49,8 @@ public class StartContainerTests : TestBase
         {
             ContainerName = TestHelper.DefaultContainerName,
             Uid = 1000,
-            Gid = 100
+            Gid = 100,
+            Environment = new Dictionary<string, string>()
         });
         response.Error.Should().BeNull();
 
