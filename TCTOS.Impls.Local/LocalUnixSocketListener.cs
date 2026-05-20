@@ -34,7 +34,7 @@ public sealed class LocalUnixSocketListener(string socketPath, ILogger<LocalUnix
                     logger.LogTrace("Waiting for connection");
                     var socket = await _socket.AcceptAsync(cancellationToken);
                     logger.LogTrace("Connection received");
-                    var buffer = new byte[4096];
+                    var buffer = new byte[65536];
                     var numberOfBytesReceived = socket.Receive(buffer, 0, buffer.Length, SocketFlags.None);
                     logger.LogTrace("Received {bytes} bytes", numberOfBytesReceived);
                     var text = Encoding.UTF8.GetString(buffer[..numberOfBytesReceived]);
