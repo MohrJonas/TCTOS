@@ -36,6 +36,8 @@ public sealed class X11Feature : IFeature
                     "--pipe",
                     "--user", 
                     "--machine", "1000@", 
+                    "--setenv",
+                    $"PATH={featureContext.EnvironmentVariableProvider.GetVariableValue("PATH")}",
                     "xwayland-satellite", 
                     $":{displayId}", 
                     "-ac", 
