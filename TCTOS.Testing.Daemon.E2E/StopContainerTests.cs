@@ -1,6 +1,7 @@
 using FluentAssertions;
 using TCTOS.Abstractions.Data.Messages;
 using TCTOS.Client.Common;
+using TCTOS.Features.Abstractions;
 
 namespace TCTOS.Testing.Daemon.E2E;
 
@@ -12,7 +13,8 @@ public class StopContainerTests : TestBase
         var socket = new UnixSocketWriter(SocketPath);
         var response = await socket.WriteAsync(new StopContainerSocketMessage
         {
-            ContainerName = TestHelper.DefaultContainerName
+            ContainerName = TestHelper.DefaultContainerName,
+            ShutdownReason = ShutdownReason.ManualShutdown
         });
         response.Error.Should().Contain("does not exist");
     }
@@ -21,11 +23,12 @@ public class StopContainerTests : TestBase
     public async Task StopContainer_ContainerAlreadyStopped_Ignores()
     {
         await TestHelper.CreateContainer(IncusClient);
-        
+
         var socket = new UnixSocketWriter(SocketPath);
         var response = await socket.WriteAsync(new StopContainerSocketMessage
         {
-            ContainerName = TestHelper.DefaultContainerName
+            ContainerName = TestHelper.DefaultContainerName,
+            ShutdownReason = ShutdownReason.ManualShutdown
         });
         response.Error.Should().BeNull();
     }
@@ -38,8 +41,9 @@ public class StopContainerTests : TestBase
         var socket = new UnixSocketWriter(SocketPath);
         var response = await socket.WriteAsync(new StopContainerSocketMessage
         {
-            ContainerName = TestHelper.DefaultContainerName
-            
+            ContainerName = TestHelper.DefaultContainerName,
+            ShutdownReason = ShutdownReason.ManualShutdown
+
         });
         response.Error.Should().BeNull();
 

@@ -1,0 +1,6 @@
+{
+    "name": "yubikey",
+    "description": "Pass the first YubiKey found on the host (smart card and FIDO) into the container",
+    "conflicts": [],
+    "depends": []
+}

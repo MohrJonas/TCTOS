@@ -12,11 +12,11 @@ public sealed class LocalFileSystemImpl(ILogger<LocalFileSystemImpl> logger, str
     {
         return RunCatchingAsync(async () =>
         {
-            using (logger.BeginScope("Getting container provisioning file content"))
+            using (logger.BeginScope("Operation: {Operation}", "GetProvisioningFileContent"))
             {
-                logger.LogDebug("Container name is {name}", containerName);
+                logger.LogDebug("Container name is {ContainerName}", containerName);
                 var path = PathHelper.GetPerContainerProvisioningFilePath(persistentRootPath, containerName);
-                logger.LogDebug("Path is {path}", path);
+                logger.LogDebug("Path is {Path}", path);
                 if (!File.Exists(path))
                 {
                     logger.LogTrace("File does not exist, returning null");
@@ -24,7 +24,7 @@ public sealed class LocalFileSystemImpl(ILogger<LocalFileSystemImpl> logger, str
                 }
 
                 var content = await File.ReadAllTextAsync(path);
-                logger.LogDebug("Content is {content}", content);
+                logger.LogDebug("Content is {Content}", content);
                 return content;
             }
         });
@@ -34,12 +34,12 @@ public sealed class LocalFileSystemImpl(ILogger<LocalFileSystemImpl> logger, str
     {
         return RunCatchingAsync(async () =>
         {
-            using (logger.BeginScope("Setting container provisioning file content"))
+            using (logger.BeginScope("Operation: {Operation}", "SetProvisioningFileContent"))
             {
-                logger.LogDebug("Container name is {name}", containerName);
-                logger.LogDebug("Content is {content}", fileContent);
+                logger.LogDebug("Container name is {ContainerName}", containerName);
+                logger.LogDebug("Content is {Content}", fileContent);
                 var path = PathHelper.GetPerContainerProvisioningFilePath(persistentRootPath, containerName);
-                logger.LogDebug("Path is {path}", path);
+                logger.LogDebug("Path is {Path}", path);
                 CreateParentDirectoriesForFile(path);
                 await IoHelper.WriteTextFileAsync(path, fileContent, IoHelper.DefaultFileMode);
             }
@@ -50,11 +50,11 @@ public sealed class LocalFileSystemImpl(ILogger<LocalFileSystemImpl> logger, str
     {
         return RunCatchingAsync(async () =>
         {
-            using (logger.BeginScope("Getting container configuration file"))
+            using (logger.BeginScope("Operation: {Operation}", "GetContainerConfiguration"))
             {
-                logger.LogDebug("Container name is {name}", containerName);
+                logger.LogDebug("Container name is {ContainerName}", containerName);
                 var path = PathHelper.GetPerContainerConfigurationPath(persistentRootPath, containerName);
-                logger.LogDebug("Path is {path}", path);
+                logger.LogDebug("Path is {Path}", path);
                 if (!File.Exists(path))
                 {
                     logger.LogTrace("File does not exist, returning null");
@@ -62,7 +62,7 @@ public sealed class LocalFileSystemImpl(ILogger<LocalFileSystemImpl> logger, str
                 }
 
                 var configuration = await ReadAndParse<ContainerConfiguration>(path);
-                logger.LogDebug("Configuration is {configuration}", configuration);
+                logger.LogDebug("Configuration is {Configuration}", configuration);
                 return configuration;
             }
         });
@@ -72,12 +72,12 @@ public sealed class LocalFileSystemImpl(ILogger<LocalFileSystemImpl> logger, str
     {
         return RunCatchingAsync(async () =>
         {
-            using (logger.BeginScope("Setting container configuration file"))
+            using (logger.BeginScope("Operation: {Operation}", "SetContainerConfiguration"))
             {
-                logger.LogDebug("Container name is {name}", containerName);
-                logger.LogDebug("Configuration is {configuration}", configuration);
+                logger.LogDebug("Container name is {ContainerName}", containerName);
+                logger.LogDebug("Configuration is {Configuration}", configuration);
                 var path = PathHelper.GetPerContainerConfigurationPath(persistentRootPath, containerName);
-                logger.LogDebug("Path is {path}", path);
+                logger.LogDebug("Path is {Path}", path);
                 CreateParentDirectoriesForFile(path);
                 await UnparseAndWrite(path, configuration);
             }
@@ -88,10 +88,10 @@ public sealed class LocalFileSystemImpl(ILogger<LocalFileSystemImpl> logger, str
     {
         return RunCatchingAsync(async () =>
         {
-            using (logger.BeginScope("Getting configuration file"))
+            using (logger.BeginScope("Operation: {Operation}", "GetConfiguration"))
             {
                 var path = PathHelper.GetConfigurationPath(persistentRootPath);
-                logger.LogDebug("Path is {path}", path);
+                logger.LogDebug("Path is {Path}", path);
                 if (!File.Exists(path))
                 {
                     logger.LogTrace("File does not exist, returning null");
@@ -99,7 +99,7 @@ public sealed class LocalFileSystemImpl(ILogger<LocalFileSystemImpl> logger, str
                 }
 
                 var configuration = await ReadAndParse<TctOsConfiguration>(path);
-                logger.LogDebug("Configuration is {configuration}", configuration);
+                logger.LogDebug("Configuration is {Configuration}", configuration);
                 return configuration;
             }
         });
@@ -109,25 +109,26 @@ public sealed class LocalFileSystemImpl(ILogger<LocalFileSystemImpl> logger, str
     {
         return RunCatchingAsync(async () =>
         {
-            logger.LogDebug("Configuration is {configuration}", configuration);
+            logger.LogDebug("Configuration is {Configuration}", configuration);
             var path = PathHelper.GetConfigurationPath(persistentRootPath);
-            logger.LogDebug("Path is {path}", path);
+            logger.LogDebug("Path is {Path}", path);
             CreateParentDirectoriesForFile(path);
             await UnparseAndWrite(path, configuration);
         });
     }
 
-    public Task<Result> RemoveContainerFiles(string containerName) => RunCatchingAsync(async () =>
+    public Task<Result> RemoveContainerFilesAsync(string containerName) => RunCatchingAsync(async () =>
     {
-        var directoryPath = PathHelper.GetPerContainerRootPath(containerName);
-        if(Directory.Exists(directoryPath))
+        var directoryPath = PathHelper.GetPerContainerPath(persistentRootPath, containerName);
+        logger.LogInformation("Removing container files for {ContainerName}", containerName);
+        if (Directory.Exists(directoryPath))
             Directory.Delete(directoryPath, true);
     });
 
     private static void CreateParentDirectoriesForFile(string filePath)
     {
         var parentDirectory = Directory.GetParent(filePath);
-        if(parentDirectory == null)
+        if (parentDirectory == null)
             return;
         IoHelper.CreateDirectory(parentDirectory.FullName, IoHelper.DefaultDirectoryMode);
     }

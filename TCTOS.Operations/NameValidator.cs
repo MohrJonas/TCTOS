@@ -16,4 +16,14 @@ public static class NameValidator
             return false;
         return name.All(c => char.IsAsciiLetterOrDigit(c) || c == '-');
     }
+
+    // Incus prefixes the name with "tctos-" and caps ACL names at 63 characters.
+    public static bool IsValidNetworkAclName(string name)
+    {
+        if (name.Length is 0 or > 50)
+            return false;
+        if (!char.IsAsciiLetterOrDigit(name[0]) || !char.IsAsciiLetterOrDigit(name[^1]))
+            return false;
+        return name.All(c => char.IsAsciiLetterOrDigit(c) || c == '-');
+    }
 }

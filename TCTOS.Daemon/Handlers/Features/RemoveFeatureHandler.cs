@@ -15,7 +15,7 @@ public sealed class RemoveFeatureHandler(DiContainer container) : IMessageHandle
         logger.LogInformation("Handling remove feature message");
 
         var removeFeatureMessage = (RemoveFeatureSocketMessage)message;
-        
+
         var fileSystem = container.Get<IFileSystem>();
 
         var containerConfigurationResult =
@@ -30,13 +30,13 @@ public sealed class RemoveFeatureHandler(DiContainer container) : IMessageHandle
 
         if (!containerConfiguration.FeatureNames.Contains(removeFeatureMessage.FeatureName))
             return new SocketResponse(error: $"Feature \"{removeFeatureMessage.FeatureName}\" is not enabled");
-        
+
         containerConfiguration.FeatureNames = containerConfiguration.FeatureNames
             .Where(n => n != removeFeatureMessage.FeatureName).ToArray();
-        
+
         var setConfigurationResult =
             await fileSystem.SetContainerConfigurationAsync(removeFeatureMessage.ContainerName, containerConfiguration);
-        
+
         return setConfigurationResult.HasFailed
             ? new SocketResponse(error: setConfigurationResult.Exception!.Message)
             : new SocketResponse();

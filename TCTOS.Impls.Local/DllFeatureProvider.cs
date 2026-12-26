@@ -1,28 +1,49 @@
 using System.Text.Json;
+using Microsoft.Extensions.Logging;
 using TCTOS.Abstractions;
 using TCTOS.Abstractions.Data;
 using TCTOS.Common;
 
 namespace TCTOS.Impls.Local;
 
-public sealed class DllFeatureProvider(string persistentRootPath) : IFeatureProvider
+public sealed class DllFeatureProvider(ILogger<DllFeatureProvider> logger, string persistentRootPath) : IFeatureProvider
 {
     public Task<Result<FeatureDescriptor[]>> GetAvailableFeaturesAsync() => RunCatchingAsync(async () =>
     {
         var root = PathHelper.GetFeaturesRootPath(persistentRootPath);
-        return await Task.WhenAll(Directory.GetDirectories(root)
-            .Select(async path =>
-            {
-                var featureName = Path.GetFileName(path);
-                var descriptorPath = PathHelper.GetFeatureDescriptorPath(persistentRootPath, featureName);
-                var contents = await File.ReadAllTextAsync(descriptorPath);
-                return JsonSerializer.Deserialize<FeatureDescriptor>(contents)!;
-            }));
+        try
+        {
+            var descriptors = await Task.WhenAll(Directory.GetDirectories(root)
+                .Select(async path =>
+                {
+                    var featureName = Path.GetFileName(path);
+                    var descriptorPath = PathHelper.GetFeatureDescriptorPath(persistentRootPath, featureName);
+                    logger.LogDebug("Reading descriptor for feature {FeatureName}", featureName);
+                    var contents = await File.ReadAllTextAsync(descriptorPath);
+                    return JsonSerializer.Deserialize<FeatureDescriptor>(contents)!;
+                }));
+            logger.LogDebug("Found {FeatureCount} features in {FeaturesRoot}", descriptors.Length, root);
+            return descriptors;
+        }
+        catch (Exception exception)
+        {
+            logger.LogError(exception, "Failed to read feature descriptors from {FeaturesRoot}", root);
+            throw;
+        }
     });
 
     public Task<Result<string>> GetFeatureScriptTextAsync(string featureName) => RunCatchingAsync(async () =>
-        Convert.ToBase64String(
-            await File.ReadAllBytesAsync(Path.ChangeExtension(PathHelper.GetFeatureExecutablePath(persistentRootPath, featureName), ".dll"))
-        )
-    );
+    {
+        var dllPath = Path.ChangeExtension(PathHelper.GetFeatureExecutablePath(persistentRootPath, featureName), ".dll");
+        try
+        {
+            logger.LogDebug("Reading feature DLL for {FeatureName} from {DllPath}", featureName, dllPath);
+            return Convert.ToBase64String(await File.ReadAllBytesAsync(dllPath));
+        }
+        catch (Exception exception)
+        {
+            logger.LogError(exception, "Failed to read feature DLL for {FeatureName} from {DllPath}", featureName, dllPath);
+            throw;
+        }
+    });
 }

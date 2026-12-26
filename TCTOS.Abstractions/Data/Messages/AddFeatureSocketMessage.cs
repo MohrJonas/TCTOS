@@ -6,7 +6,7 @@ public sealed record AddFeatureSocketMessage() : SocketMessage(SocketMessageType
 {
     [JsonPropertyName("containerName")]
     public required string ContainerName { init; get; }
-    
+
     [JsonPropertyName("featureName")]
     public required string FeatureName { init; get; }
 }

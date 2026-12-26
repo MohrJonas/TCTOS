@@ -13,16 +13,6 @@ internal static class Program
 {
     private static async Task Main()
     {
-        Console.WriteLine("Base dir: " + AppContext.BaseDirectory);
-        Console.WriteLine("B.dll location: " + typeof(FeatureContext).Assembly.Location);
-        
-        var cancellationTokenSource = new CancellationTokenSource();
-        PosixSignalRegistration.Create(PosixSignal.SIGINT, ctx =>
-        {
-            ctx.Cancel = true;
-            cancellationTokenSource.Cancel();
-        });
-
         var variableProvider = new LocalEnvironmentVariableProviderImpl();
 
         var persistentDataRootPath = variableProvider.HasVariable("TCTOS_DATA_ROOT")
@@ -37,18 +27,18 @@ internal static class Program
             ? Enum.Parse<LogLevel>(variableProvider.GetVariableValue("TCTOS_LOGLEVEL"), true)
             : LogLevel.Trace;
 
-        var loggerFactory = LoggerFactory.Create(configure =>
-        {
-            configure.SetMinimumLevel(logLevel);
-            configure.AddSimpleConsole(static configure =>
-            {
-                configure.IncludeScopes = true;
-                configure.SingleLine = false;
-                configure.ColorBehavior = LoggerColorBehavior.Enabled;
-            });
-        });
+        var loggerFactory = LoggingSetup.CreateConsoleLoggerFactory(logLevel, LoggerColorBehavior.Enabled);
 
-        var logger = loggerFactory.CreateLogger("Program");
+        var logger = loggerFactory.CreateLogger("Daemon");
+        logger.LogDebug("Base dir: {BaseDirectory}", AppContext.BaseDirectory);
+        logger.LogDebug("B.dll location: {AssemblyLocation}", typeof(FeatureContext).Assembly.Location);
+
+        var cancellationTokenSource = new CancellationTokenSource();
+        PosixSignalRegistration.Create(PosixSignal.SIGINT, ctx =>
+        {
+            ctx.Cancel = true;
+            cancellationTokenSource.Cancel();
+        });
 
         var fileSystem = new LocalFileSystemImpl(
             loggerFactory.CreateLogger<LocalFileSystemImpl>(),
@@ -60,21 +50,26 @@ internal static class Program
         var container = new DiContainer();
         container
             .Add<IFileSystem>(fileSystem)
-            .AddLazy(ILogger () => loggerFactory.CreateLogger(string.Empty))
-            .AddLazy(IIncusClient () => new LocalUnixSocketIncusClient())
-            .AddLazy(IContainerProvisioner () => new AnsibleContainerProvisionerImpl())
-            .AddLazy(IFeatureRunner () => new CSharpFeatureRunner())
+            .AddLazy(ILogger () => loggerFactory.CreateLogger("Daemon"))
+            .AddLazy(IIncusClient () => new LocalUnixSocketIncusClient(loggerFactory.CreateLogger<LocalUnixSocketIncusClient>()))
+            .AddLazy(IContainerProvisioner () =>
+                            new AnsibleContainerProvisionerImpl(
+                                                            loggerFactory.CreateLogger<AnsibleContainerProvisionerImpl>(),
+                                                            container.Get<ICommandRunner>(),
+                                                            persistentDataRootPath
+                                                        ))
+            .AddLazy(IFeatureRunner () => new CSharpFeatureRunner(loggerFactory))
             .AddLazy(IEnvironmentVariableProvider () => new LocalEnvironmentVariableProviderImpl())
             .AddLazy(INonPersistentStorage () => new LocalFileSystemNonPersistentStorageImpl(
+                            loggerFactory.CreateLogger<LocalFileSystemNonPersistentStorageImpl>(),
                 configuration.NonPersistentRoot
             ))
             .AddLazy(IUserInformationCollector () => new LocalUserInformationCollector())
-            .AddLazy(ICommandRunner () => new LocalCommandRunnerImpl())
-            .AddLazy(IFeatureProvider () => new DllFeatureProvider(persistentDataRootPath))
-            .AddLazy(IBackgroundCommandRunner () => new SystemdBackgroundCommandRunner())
-            .AddLazy(IIncusFileSystem () =>
-                new SshFsIncusFileSystem(container.Get<IBackgroundCommandRunner>(), persistentDataRootPath))
-            .AddLazy(IComputer () => new LocalComputerImpl(persistentDataRootPath));
+            .AddLazy(ICommandRunner () => new LocalCommandRunnerImpl(loggerFactory.CreateLogger<LocalCommandRunnerImpl>()))
+            .AddLazy(IFeatureProvider () => new DllFeatureProvider(loggerFactory.CreateLogger<DllFeatureProvider>(), persistentDataRootPath))
+            .AddLazy(IBackgroundCommandRunner () => new SystemdBackgroundCommandRunner(loggerFactory.CreateLogger<SystemdBackgroundCommandRunner>()))
+            .AddLazy(IIncusFileSystem () => new IncusFileSystem(loggerFactory.CreateLogger<IncusFileSystem>(), container.Get<IIncusClient>()))
+            .AddLazy(IComputer () => new LocalComputerImpl(loggerFactory.CreateLogger<LocalComputerImpl>(), persistentDataRootPath));
 
         using var socketListener =
             new LocalUnixSocketListener(socketPath, loggerFactory.CreateLogger<LocalUnixSocketListener>());
@@ -84,7 +79,7 @@ internal static class Program
             logger.LogDebug("Running socket message handler");
             var task = HandleMessage(message, container, logger);
             task.Wait(cancellationTokenSource.Token);
-            logger.LogTrace("Handler result is {result}", task.Result);
+            logger.LogTrace("Handler result is {Result}", task.Result);
             return task.Result;
         };
         await socketListener.ListenAsync(cancellationTokenSource.Token);
@@ -96,17 +91,21 @@ internal static class Program
     {
         logger.LogTrace("Getting message handler from factory");
         var messageHandler = HandlerFactory.GetHandlerByMessageType(message.MessageType, container);
-        logger.LogTrace("Message handler is {handler}", messageHandler);
+        logger.LogTrace("Message handler is {Handler}", messageHandler);
         if (messageHandler == null)
         {
-            logger.LogWarning("No handler for message type {type} found", message.MessageType);
-            return null;
+            logger.LogWarning("No handler for message type {MessageType} found", message.MessageType);
+            return new SocketResponse(error: $"No handler for message type {message.MessageType}");
         }
 
         logger.LogTrace("Running message handler");
         var messageResult = await messageHandler.HandleMessage(message);
-        logger.LogTrace("Message handler result is {result}", messageResult);
-        return messageResult.HasFailed ? null : messageResult.GetOrThrow();
+        logger.LogTrace("Message handler result is {Result}", messageResult);
+        if (!messageResult.HasFailed)
+            return messageResult.GetOrThrow();
+
+        logger.LogError(messageResult.Exception!, "Message handler for {MessageType} failed", message.MessageType);
+        return new SocketResponse(error: messageResult.Exception!.Message);
     }
 
     private static async Task ShutdownContainers(DiContainer container)
@@ -116,24 +115,28 @@ internal static class Program
         var instancesResult = await client.GetContainersAsync();
         if (instancesResult.IsError())
         {
-            logger.LogError("Error getting instances: {error}", instancesResult.Error);
+            logger.LogError("Error getting instances: {Error}", instancesResult.Error);
             return;
         }
 
         var instances = instancesResult.Metadata;
         foreach (var instance in instances)
         {
-            logger.LogInformation("Stopping container: {name}", instance.Name);
+            logger.LogInformation("Stopping container: {ContainerName}", instance.Name);
             var stopResult = await client.StopContainerAsync(instance.Name);
             if (stopResult.IsError())
             {
-                logger.LogError("Error stopping container: {error}", stopResult.Error);
+                logger.LogError("Error stopping container {ContainerName}: {Error}", instance.Name, stopResult.Error);
                 return;
             }
 
             var waitResult = await client.WaitForOperationAsync(stopResult.Operation!);
             if (!waitResult.IsError()) continue;
-            logger.LogError("Error waiting for container stop: {error}", waitResult.Error);
+            logger.LogError(
+                "Error waiting for container {ContainerName} to stop: {Error}",
+                instance.Name,
+                waitResult.ErrorMessage
+            );
             return;
         }
         logger.LogInformation("Shutdown completed");

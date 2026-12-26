@@ -12,7 +12,7 @@ public static class TestHelper
     public const string DefaultImageName = "ubuntu/questing";
     public const string DefaultPoolName = "default";
     public const string DefaultBridgeName = "incusbr0";
-    
+
     public static async Task RemoveAllContainers(IIncusClient incusClient)
     {
         var instances = (await incusClient.GetContainersAsync()).Metadata;
@@ -32,7 +32,7 @@ public static class TestHelper
 
     public static async Task CreateContainer(IIncusClient client, Action<InstancesPost>? postEditor = null)
     {
-       
+
         var post = new InstancesPost
         {
             Name = DefaultContainerName,

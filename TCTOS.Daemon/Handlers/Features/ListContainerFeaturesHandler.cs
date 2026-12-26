@@ -23,7 +23,7 @@ public sealed class ListContainerFeaturesHandler(DiContainer container) : IMessa
             return new SocketResponse(error: containerConfigurationResult.Exception!.Message);
 
         var containerConfiguration = containerConfigurationResult.GetOrThrow();
-        if(containerConfiguration == null)
+        if (containerConfiguration == null)
             return new SocketResponse(error: $"Configuration for container {listFeaturesMessage.ContainerName} not found");
 
         return new SocketResponse(data: containerConfiguration.FeatureNames);

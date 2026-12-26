@@ -6,7 +6,7 @@ public sealed record UnExportApplicationSocketMessage() : SocketMessage(SocketMe
 {
     [JsonPropertyName("containerName")]
     public required string ContainerName { init; get; }
-    
+
     [JsonPropertyName("applicationPath")]
     public required string ApplicationPath { init; get; }
 }

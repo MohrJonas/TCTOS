@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using TCTOS.Abstractions;
 
 namespace TCTOS.Features.Abstractions;
@@ -12,4 +14,5 @@ public sealed class FeatureContext
     public required IBackgroundCommandRunner BackgroundCommandRunner { init; get; }
     public required ICommandRunner CommandRunner { init; get; }
     public required IDictionary<string, string> ContainerEnvironmentVariables { init; get; }
+    public ILogger Logger { init; get; } = NullLogger.Instance;
 }

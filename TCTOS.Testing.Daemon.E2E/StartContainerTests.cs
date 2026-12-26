@@ -1,6 +1,7 @@
 using FluentAssertions;
 using TCTOS.Abstractions.Data.Messages;
 using TCTOS.Client.Common;
+using TCTOS.Features.Abstractions;
 
 namespace TCTOS.Testing.Daemon.E2E;
 
@@ -13,6 +14,7 @@ public class StartContainerTests : TestBase
         var response = await socket.WriteAsync(new StartContainerSocketMessage
         {
             ContainerName = TestHelper.DefaultContainerName,
+            StartupReason = StartupReason.ManualStart,
             Uid = 1000,
             Gid = 100,
             Environment = new Dictionary<string, string>()
@@ -32,6 +34,7 @@ public class StartContainerTests : TestBase
         var response = await socket.WriteAsync(new StartContainerSocketMessage
         {
             ContainerName = TestHelper.DefaultContainerName,
+            StartupReason = StartupReason.ManualStart,
             Uid = 1000,
             Gid = 100,
             Environment = new Dictionary<string, string>()
@@ -48,6 +51,7 @@ public class StartContainerTests : TestBase
         var response = await socket.WriteAsync(new StartContainerSocketMessage
         {
             ContainerName = TestHelper.DefaultContainerName,
+            StartupReason = StartupReason.ManualStart,
             Uid = 1000,
             Gid = 100,
             Environment = new Dictionary<string, string>()

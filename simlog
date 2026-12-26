@@ -1,84 +1,132 @@
 #!/usr/bin/env python3
-from os import setuid, setgid, execvp, environ, mkdir, chmod, chown, chdir, walk, stat
-from os.path import ismount, isdir, join, exists
-from pwd import getpwuid
-from grp import getgrgid
+# noqa: EXE001
 from argparse import ArgumentParser
-from subprocess import call
+from grp import getgrgid
+from os import chdir, environ, execvp, setgid, setuid
+from os.path import exists, join
+from pwd import getpwuid
+from shutil import which
+from subprocess import call, run
+from typing import Callable
 
-def main():
+def resolve_gid(requested_gid: int, pwd) -> int:
+    try:
+        getgrgid(requested_gid)
+        return requested_gid
+    except KeyError:
+        print(f"Warning: gid {requested_gid} does not exist, falling back {pwd.pw_gid}")
+        return pwd.pw_gid
+
+def get_shell(additional_shells: list[str]) -> str | None:
+    shells_to_test = additional_shells + [
+        "fish",
+        "zsh",
+        "bash",
+        "ash",
+        "sh"
+    ]
+    for shell in shells_to_test:
+        shell_path = which(shell)
+        if(shell_path is not None):
+            return shell_path
+
+        return None
+
+def is_systemd_service_active(service_name: str) -> bool:
+    result = run(["systemctl", "is-active", service_name], text=True, check=False, capture_output=True)
+    return result.returncode == 0
+
+def run_checked(command: list[str], logTarget: Callable[[str]]) -> None:
+    res = run(command, text=True, check=False, capture_output=True)
+    logTarget(res.stdout)
+    logTarget(res.stderr)
+    if(res.returncode != 0):
+        raise RuntimeError(f"'{' '.join(command)}' failed with exit code {res.returncode}: {res.stderr.strip()}")
+
+def run_internal(uid: int, gid: int, program: list[str], logTarget: Callable[[str]]) -> None:
+    pwd = getpwuid(uid)
+    gid = resolve_gid(gid, pwd)
+    grp = getgrgid(gid)
+    logTarget(f"Uid is {uid} ({pwd.pw_name}, {pwd.pw_dir})")
+    logTarget(f"Gid is {gid} ({grp.gr_name})")
+
+    logTarget(f"Setting $USER to {pwd.pw_name}")
+    environ["USER"] = pwd.pw_name
+
+    logTarget(f"Setting $HOME to {pwd.pw_dir}")
+    environ["HOME"] = pwd.pw_dir
+
+    logTarget("Preparing system user runtime")
+    user_linger_service_name = f"user@{pwd.pw_uid}.service"
+    if(not is_systemd_service_active(user_linger_service_name)):
+        logTarget(f"User service {user_linger_service_name} is not active, activating")
+
+        run_checked(["loginctl", "enable-linger", str(pwd.pw_uid)], logTarget)
+        run_checked(["systemctl", "start", user_linger_service_name], logTarget)
+
+        logTarget("Started user service")
+    else:
+        logTarget(f"User service {user_linger_service_name} is already active, doing nothing")
+
+    logTarget("Preparing XDG_RUNTIME_DIR")
+    runtime_dir_path = join("/run", "user", str(uid))
+    logTarget(f"Setting $XDG_RUNTIME_DIR to {runtime_dir_path}")
+    environ["XDG_RUNTIME_DIR"] = runtime_dir_path
+
+    logTarget(f"Swapping over gid to {gid}")
+    setgid(gid)
+
+    logTarget(f"Swapping over uid to {uid}")
+    setuid(uid)
+
+    logTarget("Starting session dbus")
+    dbus_path = join(runtime_dir_path, "bus")
+    dbus_address = f"unix:path={dbus_path}"
+    if(which("dbus-daemon") is None):
+        logTarget("dbus-daemon is not installed, skipping")
+    elif(not exists(dbus_path)):
+        logTarget(f"D-bus path is {dbus_path}")
+        logTarget(f"D-bus address is {dbus_address}")
+        ret = call(["dbus-daemon", "--session", "--address", dbus_address, "--fork"])
+        if(ret != 0):
+            raise RuntimeError("Unable to start session dbus")
+    else:
+        logTarget("D-bus already running, skipping")
+    if(exists(dbus_path)):
+        logTarget(f"Setting $DBUS_SESSION_BUS_ADDRESS to {dbus_address}")
+        environ["DBUS_SESSION_BUS_ADDRESS"] = dbus_address
+
+    logTarget("Pivoting pwd to $HOME")
+    chdir(pwd.pw_dir)
+
+    if(len(program) == 0):
+        shell = get_shell([pwd.pw_shell])
+        logTarget(f"Picked up shell to use: {shell}")
+        
+        if(shell is None):
+            raise RuntimeError("No program defined and no shell found")
+
+        logTarget(f"Replacing process with shell {shell}")
+        execvp(shell, [shell])
+    else:
+        logTarget(f"Replacing process with {program}")
+        execvp(program[0], [program[0], *program[1:]])
+
+def main() -> None:
     parser = ArgumentParser("simlog", description="Simulate a 'real' user login process")
     parser.add_argument("--uid", required=True, type=int)
     parser.add_argument("--gid", required=True, type=int)
+    parser.add_argument("--output", default="console", type=str)
     parser.add_argument("program", nargs="*")
     args = parser.parse_args()
-    pwd = getpwuid(args.uid)
-    grp = getgrgid(args.gid)
-    print(f"Uid is {args.uid} ({pwd.pw_name}, {pwd.pw_dir})")
-    print(f"Gid is {args.gid} ({grp.gr_name})")
 
-    print(f"Setting $USER to {pwd.pw_name}")
-    environ["USER"] = pwd.pw_name
-
-    print(f"Setting $HOME to {pwd.pw_dir}")
-    environ["HOME"] = pwd.pw_dir
-
-    print(f"Preparing XDG_RUNTIME_DIR")
-    runtime_dir_path = join("/run", "user", str(args.uid))
-    if(not isdir(runtime_dir_path)):
-        print(f"Path {runtime_dir_path} does not exists, creating")
-        mkdir(runtime_dir_path)
-        chmod(runtime_dir_path, 0o700)
-        chown(runtime_dir_path, args.uid, args.gid)
+    logTarget = None
+    if(args.output == "journal" and which("systemd-cat") is not None):
+        logTarget = lambda message: run(["systemd-cat"], text=True, check=True, input=message)
     else:
-        print("Path already exists, skipping")
-    if(not ismount(runtime_dir_path)):
-        print(f"Path {runtime_dir_path} has no tmpfs mounted, doing so")
-        ret = call(["mount", "-t", "tmpfs", "-o", f"mode=700,uid={args.uid},gid={args.gid}", "tmpfs", runtime_dir_path])
-        if(ret != 0):
-            raise Exception("Unable to create tmpfs")
-    else:
-        print("tmpfs is already mounted, skipping")
-    print(f"Setting $XDG_RUNTIME_DIR to {runtime_dir_path}")
-    environ["XDG_RUNTIME_DIR"] = runtime_dir_path
+        logTarget = lambda message: print(message)
 
-    print(f"Swapping over gid to {args.gid}")
-    setgid(args.gid)
-
-    print(f"Swapping over uid to {args.uid}")
-    setuid(args.uid)
-
-    print(f"Starting session dbus")
-    dbus_path = join(runtime_dir_path, "bus")
-    if(not exists(dbus_path)):
-        dbus_address = f"unix:path={dbus_path}"
-        print(f"D-bus path is {dbus_path}")
-        print(f"D-bus address is {dbus_address}")
-        ret = call(["dbus-daemon", "--session", "--address", dbus_address, "--fork"])
-        if(ret != 0):
-            raise Exception("Unable to start session dbus")
-    else:
-        print("D-bus already running, skipping")
-
-    print(f"Adjusting permissions in $XDG_RUNTIME_DIR")
-    for root, dirs, files in walk(runtime_dir_path):
-        for directoryPath in (join(root, dir) for dir in dirs):
-            current_uid = stat(directoryPath).st_uid
-            if(current_uid != args.uid):
-                print(f"Fixing {directoryPath}: {current_uid} --> {args.uid}")
-                chown(directoryPath, args.uid)
-        for filePath in (join(root, file) for file in files):
-            current_uid = stat(filePath).st_uid
-            if(current_uid != args.uid):
-                print(f"Fixing {filePath}: {current_uid} --> {args.uid}")
-                chown(filePath, args.uid)
-    print("Adjustment completed")
-
-    print(f"Pivoting pwd to $HOME")
-    chdir(pwd.pw_dir)
-
-    print(f"Replacing process with {args.program}")
-    execvp(args.program[0], [args.program[0], *args.program[1:]])
+    run_internal(args.uid, args.gid, args.program, logTarget)
 
 if __name__ == "__main__":
     main()

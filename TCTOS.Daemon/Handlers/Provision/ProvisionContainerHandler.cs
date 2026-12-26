@@ -3,6 +3,7 @@ using TCTOS.Abstractions;
 using TCTOS.Abstractions.Data;
 using TCTOS.Abstractions.Data.Messages;
 using TCTOS.Common;
+using TCTOS.Operations;
 
 namespace TCTOS.Daemon.Handlers.Provision;
 
@@ -15,7 +16,7 @@ public sealed class ProvisionContainerHandler(DiContainer container) : IMessageH
         logger.LogInformation("Handling provision message");
 
         var provisionMessage = (ProvisionSocketMessage)message;
-        logger.LogDebug("List message is {message}", provisionMessage);
+        logger.LogDebug("Provision message is {Message}", provisionMessage);
 
         var provisioner = container.Get<IContainerProvisioner>();
         var fileSystem = container.Get<IFileSystem>();
@@ -25,7 +26,7 @@ public sealed class ProvisionContainerHandler(DiContainer container) : IMessageH
             await fileSystem.GetProvisioningFileContentAsync(provisionMessage.ContainerName);
         if (provisionFileContentResult.HasFailed)
         {
-            logger.LogError("Getting provision file content has failed");
+            logger.LogError(provisionFileContentResult.Exception!, "Getting provision file content has failed");
             return new SocketResponse(error: provisionFileContentResult.Exception!.Message);
         }
 
@@ -36,23 +37,16 @@ public sealed class ProvisionContainerHandler(DiContainer container) : IMessageH
             return new SocketResponse(error: "Provision file content is null");
         }
 
-        Dictionary<string, string> variables = new()
-        {
-            { "TCTOS_GID", provisionMessage.Gid.ToString() },
-            { "TCTOS_UID", provisionMessage.Uid.ToString() },
-            { "ansible_python_interpreter", "auto_silent" }
-        };
-
-        logger.LogDebug("Variables are: {variables}",
-            string.Join(", ", variables.Select(v => $"{v.Key} => {v.Value}")));
-
-        var provisionResult = await provisioner.ProvisionContainer(
+        var provisionResult = await ProvisionContainerOperation.ProvisionContainerAsync(
             provisionMessage.ContainerName,
+            provisionMessage.Uid,
+            provisionMessage.Gid,
             provisionFileContent,
-            variables
+            logger,
+            provisioner
         );
-        
-        logger.LogDebug("Result is {result}", provisionResult);
+
+        logger.LogDebug("Result is {Result}", provisionResult);
         return provisionResult.HasFailed
             ? new SocketResponse(error: provisionResult.Exception!.Message)
             : new SocketResponse();

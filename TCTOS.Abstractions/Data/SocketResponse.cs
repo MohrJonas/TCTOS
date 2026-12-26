@@ -13,6 +13,8 @@ public sealed class SocketResponse(string? error = null, object? data = null)
 
     [JsonPropertyName("error")] public string? Error { init; get; } = error;
     [JsonPropertyName("Data")] public JsonElement? Data { init; get; } = JsonSerializer.SerializeToElement(data);
+    [JsonPropertyName("exitCode")] public int? ExitCode { init; get; }
+    [JsonPropertyName("message")] public string? Message { init; get; }
 
     public SocketResponse<TData> Into<TData>() where TData : class
     {

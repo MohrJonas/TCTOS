@@ -11,4 +11,6 @@ public interface IComputer
     public Task<Result> RemoveIconFileAsync(string name, string containerName);
     Task<Result> RemoveContainerFiles(string containerName);
     public Task<Result<string[]>> ListDesktopFilesAsync(string containerName);
+    public Task<Result> AddBinaryAsync(string name, byte[] bytes);
+    public Task<Result> RemoveBinaryAsync(string name);
 }

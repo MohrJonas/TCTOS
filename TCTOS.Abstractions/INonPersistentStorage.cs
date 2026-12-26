@@ -6,4 +6,5 @@ public interface INonPersistentStorage
     public TData GetValue<TData>(string key);
     public TData PeekValue<TData>(string key);
     public bool HasKey(string key);
+    public void RemoveValue(string key);
 }

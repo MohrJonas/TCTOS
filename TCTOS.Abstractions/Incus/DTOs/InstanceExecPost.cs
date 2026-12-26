@@ -18,4 +18,8 @@ public sealed record InstanceExecPost
     public bool WaitForWebsocket { get; set; } = false;
 
     [JsonPropertyName("interactive")] public bool Interactive { get; set; } = false;
+
+    [JsonPropertyName("record-output")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool RecordOutput { get; set; } = false;
 }

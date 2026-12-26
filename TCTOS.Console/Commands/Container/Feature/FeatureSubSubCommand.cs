@@ -1,12 +1,13 @@
+using TCTOS.Common;
+
 namespace TCTOS.Console.Commands.Container.Feature;
 
 public sealed class FeatureSubSubCommand : CommandBase
 {
-    public FeatureSubSubCommand()
-        : base("feature", "Container feature-related commands")
+    public FeatureSubSubCommand(DiContainer container)
+        : base("feature", "Container feature-related commands", container)
     {
-        Subcommands.Add(new AddFeatureCommand());
-        Subcommands.Add(new RemoveFeatureCommand());
-        //Subcommands.Add(new CheckFeaturesCommand());
+        Subcommands.Add(new AddFeatureCommand(container));
+        Subcommands.Add(new RemoveFeatureCommand(container));
     }
 }

@@ -10,6 +10,8 @@ public sealed record IncusDiskDevice : IIncusDevice
 
     [JsonPropertyName("shift")] public bool? Shift { init; get; }
 
+    [JsonPropertyName("readonly")] public bool? ReadOnly { init; get; }
+
     [JsonPropertyName("source")] public string? Source { init; get; }
 
     [JsonPropertyName("type")] public string Type => "disk";

@@ -19,7 +19,12 @@ public sealed class LocalUnixSocketListener(string socketPath, ILogger<LocalUnix
         logger.LogTrace("Creating new socket");
         _socket = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
         logger.LogTrace("Binding socket");
-        logger.LogTrace("Socket path is {socketPath}", socketPath);
+        logger.LogTrace("Socket path is {SocketPath}", socketPath);
+        if (File.Exists(socketPath))
+        {
+            logger.LogDebug("Deleting stale socket at {SocketPath}", socketPath);
+            File.Delete(socketPath);
+        }
         _socket.Bind(new UnixDomainSocketEndPoint(socketPath));
         logger.LogTrace("Placing socket in listening state");
         _socket.Listen();
@@ -36,9 +41,9 @@ public sealed class LocalUnixSocketListener(string socketPath, ILogger<LocalUnix
                     logger.LogTrace("Connection received");
                     var buffer = new byte[65536];
                     var numberOfBytesReceived = socket.Receive(buffer, 0, buffer.Length, SocketFlags.None);
-                    logger.LogTrace("Received {bytes} bytes", numberOfBytesReceived);
+                    logger.LogTrace("Received {Bytes} bytes", numberOfBytesReceived);
                     var text = Encoding.UTF8.GetString(buffer[..numberOfBytesReceived]);
-                    logger.LogTrace("Received text is {text}", text);
+                    logger.LogTrace("Received text is {Text}", text);
 
                     try
                     {
@@ -46,32 +51,32 @@ public sealed class LocalUnixSocketListener(string socketPath, ILogger<LocalUnix
                         var socketMessage = JsonSerializer.Deserialize<SocketMessage>(text)!;
                         logger.LogTrace("Invoking event");
                         var response = OnMessage?.Invoke(socketMessage);
-                        logger.LogTrace("Response is {response}", response);
+                        logger.LogTrace("Response is {Response}", response);
                         if (response != null)
                         {
                             logger.LogTrace("Response is not null");
                             var responseText = JsonSerializer.Serialize(response);
-                            logger.LogTrace("Response text is {responseText}", responseText);
+                            logger.LogTrace("Response text is {ResponseText}", responseText);
                             var responseBytes = Encoding.UTF8.GetBytes(responseText);
                             logger.LogTrace("Sending bytes");
                             await socket.SendAsync(responseBytes);
                         }
                     }
                     // TODO: Cleanup duplicate code
-                    catch (JsonException)
+                    catch (JsonException e)
                     {
-                        logger.LogWarning("Failed to deserialize message");
+                        logger.LogWarning(e, "Failed to deserialize message");
                         var responseText = JsonSerializer.Serialize(new SocketResponse(error: "Invalid message"));
-                        logger.LogTrace("Response text is {responseText}", responseText);
+                        logger.LogTrace("Response text is {ResponseText}", responseText);
                         var responseBytes = Encoding.UTF8.GetBytes(responseText);
                         logger.LogTrace("Sending bytes");
                         await socket.SendAsync(responseBytes);
                     }
-                    catch (InvalidOperationException)
+                    catch (InvalidOperationException e)
                     {
-                        logger.LogWarning("Failed to deserialize message");
+                        logger.LogWarning(e, "Failed to deserialize message");
                         var responseText = JsonSerializer.Serialize(new SocketResponse(error: "Invalid message"));
-                        logger.LogTrace("Response text is {responseText}", responseText);
+                        logger.LogTrace("Response text is {ResponseText}", responseText);
                         var responseBytes = Encoding.UTF8.GetBytes(responseText);
                         logger.LogTrace("Sending bytes");
                         await socket.SendAsync(responseBytes);
@@ -83,7 +88,7 @@ public sealed class LocalUnixSocketListener(string socketPath, ILogger<LocalUnix
                 }
                 catch (SocketException e)
                 {
-                    logger.LogWarning("Exception occured in socket communication: {error}", e);
+                    logger.LogWarning(e, "Exception occurred in socket communication");
                 }
             }
         }
@@ -101,7 +106,8 @@ public sealed class LocalUnixSocketListener(string socketPath, ILogger<LocalUnix
         _socket?.Close();
         logger.LogTrace("Disposing socket");
         _socket?.Dispose();
-        logger.LogTrace("Deleting socket at {socketPath}", socketPath);
-        File.Delete(socketPath);
+        logger.LogTrace("Deleting socket at {SocketPath}", socketPath);
+        if (File.Exists(socketPath))
+            File.Delete(socketPath);
     }
 }

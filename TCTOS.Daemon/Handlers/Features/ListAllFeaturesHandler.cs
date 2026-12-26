@@ -11,7 +11,7 @@ public sealed class ListAllFeaturesHandler(DiContainer container) : IMessageHand
     {
         var logger = container.Get<ILogger>();
 
-        logger.LogInformation("Handling listAllFeatures message");
+        logger.LogInformation("Handling list all features message");
 
         var featureProvider = container.Get<IFeatureProvider>();
 

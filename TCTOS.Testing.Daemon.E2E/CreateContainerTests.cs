@@ -22,14 +22,16 @@ public class CreateContainerTests : TestBase
                 Blue = 0
             },
             Features = [],
-            Image = TestHelper.DefaultImageName
+            Image = TestHelper.DefaultImageName,
+            Uid = 1000,
+            Gid = 100
         });
         createResponse.Error.Should().BeNull();
         var listResponse = await socket.WriteAsync<Container[]>(new ListContainersSocketMessage());
         listResponse.Error.Should().BeNull();
         listResponse.Data.Should().ContainSingle();
     }
-    
+
     [Fact]
     public async Task CreateContainer_InvalidName_Errors()
     {
@@ -45,11 +47,13 @@ public class CreateContainerTests : TestBase
                 Blue = 0
             },
             Features = [],
-            Image = TestHelper.DefaultImageName
+            Image = TestHelper.DefaultImageName,
+            Uid = 1000,
+            Gid = 100
         });
         createResponse.Error.Should().Contain("is invalid");
     }
-    
+
     [Fact]
     public async Task CreateContainer_ContainerWithNameAlreadyExists_Errors()
     {
@@ -65,7 +69,9 @@ public class CreateContainerTests : TestBase
                 Blue = 0
             },
             Features = [],
-            Image = TestHelper.DefaultImageName
+            Image = TestHelper.DefaultImageName,
+            Uid = 1000,
+            Gid = 100
         });
         firstCreateResponse.Error.Should().BeNull();
         var secondCreateResponse = await socket.WriteAsync(new CreateContainerSocketMessage
@@ -79,7 +85,9 @@ public class CreateContainerTests : TestBase
                 Blue = 0
             },
             Features = [],
-            Image = TestHelper.DefaultImageName
+            Image = TestHelper.DefaultImageName,
+            Uid = 1000,
+            Gid = 100
         });
         secondCreateResponse.Error.Should().Contain("already exists");
     }

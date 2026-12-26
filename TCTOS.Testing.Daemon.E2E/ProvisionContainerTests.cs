@@ -24,7 +24,7 @@ public class ProvisionContainerTests : TestBase
         await TestHelper.CreateContainer(IncusClient);
 
         const string provisionContent = "This is the new file content!";
-        
+
         var socket = new UnixSocketWriter(SocketPath);
         var setResponse = await socket.WriteAsync(new SetProvisionContentSocketMessage
         {
@@ -32,7 +32,7 @@ public class ProvisionContainerTests : TestBase
             ContainerName = TestHelper.DefaultContainerName
         });
         setResponse.Error.Should().BeNull();
-        
+
         var getResponse = await socket.WriteAsync(new GetProvisionContentSocketMessage
         {
             ContainerName = TestHelper.DefaultContainerName
@@ -40,7 +40,7 @@ public class ProvisionContainerTests : TestBase
         getResponse.Error.Should().BeNull();
         getResponse.Data.Should().Be(provisionContent);
     }
-    
+
     [Fact]
     public async Task GetProvisionContent_ContainerDoesNotExist_Errors()
     {

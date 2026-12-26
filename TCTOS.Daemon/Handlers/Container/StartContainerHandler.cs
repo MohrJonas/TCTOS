@@ -12,12 +12,12 @@ public sealed class StartContainerHandler(DiContainer container) : IMessageHandl
     public Task<Result<SocketResponse>> HandleMessage(SocketMessage message) => RunCatchingAsync(async () =>
     {
         var logger = container.Get<ILogger>();
-        
+
         logger.LogInformation("Handling start container message");
-        
+
         var startMessage = (StartContainerSocketMessage)message;
-        logger.LogDebug("Start message is {message}", startMessage);
-        
+        logger.LogDebug("Start message is {Message}", startMessage);
+
         var incusClient = container.Get<IIncusClient>();
         var userInformationCollector = container.Get<IUserInformationCollector>();
         var nonPersistentStorage = container.Get<INonPersistentStorage>();
@@ -33,6 +33,7 @@ public sealed class StartContainerHandler(DiContainer container) : IMessageHandl
             startMessage.ContainerName,
             startMessage.Uid,
             startMessage.Gid,
+            startMessage.StartupReason,
             logger,
             incusClient,
             userInformationCollector,
@@ -45,9 +46,13 @@ public sealed class StartContainerHandler(DiContainer container) : IMessageHandl
             backgroundRunner
         );
 
-        logger.LogDebug("Result is {result}", startResult);
-        return startResult.HasFailed
-            ? new SocketResponse(error: startResult.Exception!.Message)
-            : new SocketResponse();
+        logger.LogDebug("Result is {Result}", startResult);
+
+        if (startResult.HasFailed)
+            return new SocketResponse(error: startResult.Exception!.Message);
+
+        return startResult.GetOrThrow()
+            ? new SocketResponse()
+            : new SocketResponse { Message = $"Container {startMessage.ContainerName} is already running" };
     });
 }

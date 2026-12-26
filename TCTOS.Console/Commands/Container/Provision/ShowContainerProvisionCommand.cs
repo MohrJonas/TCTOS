@@ -1,12 +1,13 @@
+using Microsoft.Extensions.Logging;
 using System.CommandLine;
 using System.Diagnostics;
 using TCTOS.Abstractions.Data.Messages;
 using TCTOS.Client.Common;
+using TCTOS.Common;
 
 namespace TCTOS.Console.Commands.Container.Provision;
 
-public sealed class ShowContainerProvisionCommand()
-    : CommandBase("show", "Show the container's provision file",
+public sealed class ShowContainerProvisionCommand(DiContainer container) : CommandBase("show", "Show the container's provision file", container,
         arguments: [SharedArguments.ContainerNameArgument])
 {
     protected override async Task RunAsync(ParseResult parseResult, CancellationToken token)
@@ -15,14 +16,19 @@ public sealed class ShowContainerProvisionCommand()
         var containerName = parseResult.GetRequiredValue(SharedArguments.ContainerNameArgument);
 
         var socketPath = parseResult.GetRequiredValue(SharedOptions.SocketPathOption);
-        
-        var writer = new UnixSocketWriter(socketPath);
+
+        logger.LogDebug("Showing provision file of container {ContainerName}", containerName);
+
+        var writer = container.Get<Func<string, UnixSocketWriter>>()(socketPath);
 
         var response = await writer.WriteAsync<string>(new GetProvisionContentSocketMessage
         {
             ContainerName = containerName
         });
-        
+
+        if (response.Error is not null)
+            logger.LogDebug("Reading provision file of container {ContainerName} was rejected: {Error}", containerName, response.Error);
+
         response.ExitOnError();
 
         if (plain)
@@ -30,7 +36,7 @@ public sealed class ShowContainerProvisionCommand()
             System.Console.Write(response.Data!);
             return;
         }
-        
+
         var tempFile = Path.GetTempFileName();
         await File.WriteAllTextAsync(tempFile, response.Data, token);
 
@@ -47,6 +53,7 @@ public sealed class ShowContainerProvisionCommand()
         }
         catch (Exception e)
         {
+            logger.LogDebug(e, "Failed to show provision file of container {ContainerName}", containerName);
             e.Message.ExitWithError();
         }
         finally

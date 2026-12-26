@@ -6,7 +6,7 @@ public sealed record SetProvisionContentSocketMessage() : SocketMessage(SocketMe
 {
     [JsonPropertyName("containerName")]
     public required string ContainerName { init; get; }
-    
+
     [JsonPropertyName("content")]
     public required string Content { init; get; }
 }

@@ -13,7 +13,7 @@ public class ListContainersTests : TestBase
         var socket = new UnixSocketWriter(SocketPath);
         var response = await socket.WriteAsync<Container[]>(new ListContainersSocketMessage());
         response.Error.Should().BeNull();
-        
+
         response.Data.Should().BeEmpty();
     }
 
@@ -21,11 +21,11 @@ public class ListContainersTests : TestBase
     public async Task ListContainers_ContainersExist_ReturnsContainer()
     {
         await TestHelper.CreateContainer(IncusClient);
-            
+
         var socket = new UnixSocketWriter(SocketPath);
         var response = await socket.WriteAsync<Container[]>(new ListContainersSocketMessage());
         response.Error.Should().BeNull();
-        
+
         response.Data.Should().ContainSingle(container =>
             container.ContainerName == TestHelper.DefaultContainerName
             && container.Description == TestHelper.DefaultContainerDescription

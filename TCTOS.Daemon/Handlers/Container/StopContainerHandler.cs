@@ -12,11 +12,11 @@ public sealed class StopContainerHandler(DiContainer container) : IMessageHandle
     public Task<Result<SocketResponse>> HandleMessage(SocketMessage message) => RunCatchingAsync(async () =>
     {
         var logger = container.Get<ILogger>();
-        
-        logger.LogInformation("Handling start container message");
-        
+
+        logger.LogInformation("Handling stop container message");
+
         var stopMessage = (StopContainerSocketMessage)message;
-        logger.LogDebug("Stop message is {message}", stopMessage);
+        logger.LogDebug("Stop message is {Message}", stopMessage);
 
         var incusClient = container.Get<IIncusClient>();
         var userInformationCollector = container.Get<IUserInformationCollector>();
@@ -31,6 +31,7 @@ public sealed class StopContainerHandler(DiContainer container) : IMessageHandle
         logger.LogDebug("Running stop container operation");
         var stopResult = await StopContainerOperation.StopContainerAsync(
             stopMessage.ContainerName,
+            stopMessage.ShutdownReason,
             logger,
             incusClient,
             userInformationCollector,
@@ -43,7 +44,7 @@ public sealed class StopContainerHandler(DiContainer container) : IMessageHandle
             backgroundRunner
         );
 
-        logger.LogDebug("Result is {result}", stopResult);
+        logger.LogDebug("Result is {Result}", stopResult);
         return stopResult.HasFailed
             ? new SocketResponse(error: stopResult.Exception!.Message)
             : new SocketResponse();

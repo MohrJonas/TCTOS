@@ -1,25 +1,33 @@
+using Microsoft.Extensions.Logging;
 using System.CommandLine;
 using Spectre.Console;
 using TCTOS.Abstractions.Data;
 using TCTOS.Abstractions.Data.Messages;
 using TCTOS.Client.Common;
+using TCTOS.Common;
 
 namespace TCTOS.Console.Commands.Feature;
 
-public sealed class FeaturesCommand()
-    : CommandBase("features", "List all features")
+public sealed class FeaturesCommand(DiContainer container) : CommandBase("features", "List all features", container)
 {
     protected override async Task RunAsync(ParseResult parseResult, CancellationToken token)
     {
         var plain = parseResult.GetRequiredValue(SharedOptions.PlainOption);
         var socketPath = parseResult.GetRequiredValue(SharedOptions.SocketPathOption);
-        
-        var writer = new UnixSocketWriter(socketPath);
+
+        logger.LogDebug("Listing features");
+
+        var writer = container.Get<Func<string, UnixSocketWriter>>()(socketPath);
         var featureResponse = await writer.WriteAsync<FeatureDescriptor[]>(new ListAllFeaturesSocketMessage());
-        
+
+        if (featureResponse.Error is not null)
+            logger.LogDebug("Listing features was rejected: {Error}", featureResponse.Error);
+
         featureResponse.ExitOnError();
-        
-        if(plain)
+
+        logger.LogTrace("Listed {FeatureCount} features", featureResponse.Data?.Length ?? 0);
+
+        if (plain)
             DisplayPlain(featureResponse.Data!);
         else
             DisplayPretty(featureResponse.Data!);

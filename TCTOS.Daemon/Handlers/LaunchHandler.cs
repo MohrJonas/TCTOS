@@ -4,6 +4,7 @@ using TCTOS.Abstractions.Data;
 using TCTOS.Abstractions.Data.Messages;
 using TCTOS.Common;
 using TCTOS.Operations;
+using TCTOS.Operations.Exceptions;
 
 namespace TCTOS.Daemon.Handlers;
 
@@ -12,12 +13,12 @@ public sealed class LaunchHandler(DiContainer container) : IMessageHandler
     public Task<Result<SocketResponse>> HandleMessage(SocketMessage message) => RunCatchingAsync(async () =>
     {
         var logger = container.Get<ILogger>();
-        
+
         logger.LogInformation("Handling launch message");
-        
+
         var launchMessage = (LaunchSocketMessage)message;
-        logger.LogDebug("Launch message is {message}", launchMessage);
-        
+        logger.LogDebug("Launch message is {Message}", launchMessage);
+
         var incusClient = container.Get<IIncusClient>();
         var userInformationCollector = container.Get<IUserInformationCollector>();
         var nonPersistentStorage = container.Get<INonPersistentStorage>();
@@ -32,7 +33,7 @@ public sealed class LaunchHandler(DiContainer container) : IMessageHandler
         var launchResult = await LaunchApplicationOperation.LaunchApplicationAsync(
             logger,
             launchMessage.ContainerName,
-            [launchMessage.Command, ..launchMessage.Args ?? []],
+            [launchMessage.Command, .. launchMessage.Args ?? []],
             launchMessage.Uid,
             launchMessage.Gid,
             incusClient,
@@ -43,12 +44,17 @@ public sealed class LaunchHandler(DiContainer container) : IMessageHandler
             fileSystem,
             variableProvider,
             runner,
-            backgroundRunner
+            backgroundRunner,
+            launchMessage.WaitForExit
         );
 
-        logger.LogDebug("Result is {result}", launchResult);
-        return launchResult.HasFailed
-            ? new SocketResponse(error: launchResult.Exception!.Message)
-            : new SocketResponse();
+        logger.LogDebug("Result is {Result}", launchResult);
+        if (!launchResult.HasFailed)
+            return new SocketResponse();
+
+        if (launchResult.Exception is ApplicationExitException exitException)
+            return new SocketResponse(error: exitException.Message) { ExitCode = exitException.ExitCode };
+
+        return new SocketResponse(error: launchResult.Exception!.Message);
     });
 }

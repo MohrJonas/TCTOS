@@ -16,14 +16,14 @@ public sealed class GetProvisionContentHandler(DiContainer container) : IMessage
         logger.LogInformation("Handling get provision content message");
 
         var getProvisionMessage = (GetProvisionContentSocketMessage)message;
-        logger.LogDebug("GetProvision message is {message}", getProvisionMessage);
-        
+        logger.LogDebug("GetProvision message is {Message}", getProvisionMessage);
+
         var incusClient = container.Get<IIncusClient>();
-        
+
         var containerNames =
             (await incusClient.GetContainerNamesAsync()).Metadata.Select(n => n.Split("/").Last()).ToArray();
 
-        logger.LogDebug("Available containers: {containers}", string.Join(", ", containerNames));
+        logger.LogDebug("Available containers: {Containers}", string.Join(", ", containerNames));
 
         if (!containerNames.Contains(getProvisionMessage.ContainerName))
             return new SocketResponse(error: new NoSuchContainerException(getProvisionMessage.ContainerName).Message);

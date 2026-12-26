@@ -13,7 +13,7 @@ public sealed class UnExportApplicationHandler(DiContainer container) : IMessage
     {
         var logger = container.Get<ILogger>();
 
-        logger.LogInformation("Handling list exported apps message");
+        logger.LogInformation("Handling un-export application message");
 
         var unExportAppMessage = (UnExportApplicationSocketMessage)message;
 
@@ -21,7 +21,7 @@ public sealed class UnExportApplicationHandler(DiContainer container) : IMessage
         var incusFileSystem = container.Get<IIncusFileSystem>();
 
         var unExportResult = await ExportApplicationOperation.UnexportApplicationAsync(unExportAppMessage.ContainerName,
-            unExportAppMessage.ApplicationPath, computer);
+            unExportAppMessage.ApplicationPath, logger, computer);
 
         return unExportResult.HasFailed
             ? new SocketResponse(error: unExportResult.Exception!.Message)

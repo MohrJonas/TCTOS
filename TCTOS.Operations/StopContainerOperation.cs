@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging;
 using TCTOS.Abstractions;
 using TCTOS.Common;
+using TCTOS.Features.Abstractions;
 using TCTOS.Operations.Exceptions;
 
 namespace TCTOS.Operations;
@@ -9,6 +10,7 @@ public static class StopContainerOperation
 {
     public static Task<Result> StopContainerAsync(
         string containerName,
+        ShutdownReason shutdownReason,
         ILogger logger,
         IIncusClient incusClient,
         IUserInformationCollector userInformationCollector,
@@ -33,26 +35,32 @@ public static class StopContainerOperation
         {
             var stopResponse = await incusClient.StopContainerAsync(containerName);
             stopResponse.ThrowOnError();
-            (await incusClient.WaitForOperationAsync(stopResponse.Operation!)).ThrowOnError();   
+            (await incusClient.WaitForOperationAsync(stopResponse.Operation!)).ThrowOnError();
         }
 
         var key = $"{containerName}-enabled-features";
-        var enabledFeatures = nonPersistentStorage.GetValue<string[]>(key);
-
-        foreach (var featureName in enabledFeatures)
+        if (nonPersistentStorage.HasKey(key))
         {
-            var featureText = (await featureProvider.GetFeatureScriptTextAsync(featureName)).GetOrThrow();
-            await featureRunner.UnapplyFeature(
-                featureText,
-                containerName,
-                fileSystem,
-                incusClient,
-                nonPersistentStorage,
-                userInformationCollector,
-                environmentVariableProvider,
-                commandRunner,
-                backgroundCommandRunner
-            );
+            var enabledFeatures = nonPersistentStorage.PeekValue<string[]>(key);
+
+            foreach (var featureName in enabledFeatures)
+            {
+                var featureText = (await featureProvider.GetFeatureScriptTextAsync(featureName)).GetOrThrow();
+                (await featureRunner.UnapplyFeature(
+                    featureText,
+                    containerName,
+                    fileSystem,
+                    incusClient,
+                    nonPersistentStorage,
+                    userInformationCollector,
+                    environmentVariableProvider,
+                    commandRunner,
+                    backgroundCommandRunner,
+                    shutdownReason
+                )).ThrowIfFailed();
+            }
+
+            nonPersistentStorage.RemoveValue(key);
         }
     });
 }

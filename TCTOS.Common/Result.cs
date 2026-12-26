@@ -1,3 +1,5 @@
+using System.Runtime.ExceptionServices;
+
 namespace TCTOS.Common;
 
 public class Result(bool hasFailed, Exception? exception)
@@ -14,7 +16,7 @@ public class Result(bool hasFailed, Exception? exception)
     public void ThrowIfFailed()
     {
         if (hasFailed)
-            throw exception!;
+            ExceptionDispatchInfo.Capture(exception!).Throw();
     }
 }
 
@@ -24,7 +26,9 @@ public sealed class Result<TData>(bool hasFailed, Exception? exception, TData? d
 
     public TData GetOrThrow()
     {
-        return HasFailed ? throw Exception! : _data!;
+        if (HasFailed)
+            ExceptionDispatchInfo.Capture(Exception!).Throw();
+        return _data!;
     }
 
     public override string ToString()

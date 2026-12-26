@@ -1,10 +1,13 @@
- using System.CommandLine;
+using Microsoft.Extensions.Logging;
+using System.CommandLine;
 
 using TCTOS.Abstractions.Data;
 using TCTOS.Abstractions.Data.Messages;
+using TCTOS.Abstractions;
 using TCTOS.Client.Common;
+using TCTOS.Common;
 using KnownColor = System.Drawing.KnownColor;
- 
+
 namespace TCTOS.Console.Commands.Container;
 
 public static class CreateContainerCommandOptions
@@ -80,15 +83,14 @@ public static class CreateContainerCommandArguments
     };
 }
 
-public sealed class CreateContainerCommand()
-    : CommandBase("create", "Create a new container", ["new"],
+public sealed class CreateContainerCommand(DiContainer container) : CommandBase("create", "Create a new container", container, ["new"],
         arguments: [CreateContainerCommandArguments.ImageNameArgument, SharedArguments.ContainerNameArgument],
         options:
-        [
-            CreateContainerCommandOptions.ContainerDescriptionOption,
-            CreateContainerCommandOptions.ContainerFeaturesOption,
-            CreateContainerCommandOptions.ContainerColorOption
-        ])
+            [
+                CreateContainerCommandOptions.ContainerDescriptionOption,
+                CreateContainerCommandOptions.ContainerFeaturesOption,
+                CreateContainerCommandOptions.ContainerColorOption
+            ])
 {
     protected override async Task RunAsync(ParseResult parseResult, CancellationToken token)
     {
@@ -98,24 +100,35 @@ public sealed class CreateContainerCommand()
         var color = parseResult.GetRequiredValue(CreateContainerCommandOptions.ContainerColorOption);
         var enabledFeatures = parseResult.GetRequiredValue(CreateContainerCommandOptions.ContainerFeaturesOption);
         var description = parseResult.GetRequiredValue(CreateContainerCommandOptions.ContainerDescriptionOption);
-        
+
         var socketPath = parseResult.GetRequiredValue(SharedOptions.SocketPathOption);
-        
-        var writer = new UnixSocketWriter(socketPath);
-        
+
+        logger.LogDebug("Creating container {ContainerName} from image {ImageName} with {FeatureCount} features", containerName, image, enabledFeatures.Length);
+
+        var writer = container.Get<Func<string, UnixSocketWriter>>()(socketPath);
+
+        var userInformationCollector = container.Get<IUserInformationCollector>();
+
         var task = writer.WriteAsync<Abstractions.Data.Container[]>(new CreateContainerSocketMessage
         {
             ContainerName = containerName,
             Color = color,
             Features = enabledFeatures,
             Image = image,
-            Description = description
+            Description = description,
+            Uid = userInformationCollector.GetUid(),
+            Gid = userInformationCollector.GetGid()
         });
 
         var response = plain
             ? await task
             : await Spectre.Console.SpinnerExtensions.Spinner(task);
-        
+
+        if (response.Error is not null)
+            logger.LogDebug("Creating container {ContainerName} from image {ImageName} was rejected: {Error}", containerName, image, response.Error);
+
         response.ExitOnError();
+
+        logger.LogInformation("Created container {ContainerName} from image {ImageName}", containerName, image);
     }
 }

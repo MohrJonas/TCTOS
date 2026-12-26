@@ -6,16 +6,22 @@ public sealed record CreateContainerSocketMessage() : SocketMessage(SocketMessag
 {
     [JsonPropertyName("containerName")]
     public required string ContainerName { init; get; }
-    
+
     [JsonPropertyName("description")]
     public string? Description { init; get; }
-    
+
     [JsonPropertyName("features")]
     public required string[] Features { init; get; }
-    
+
     [JsonPropertyName("image")]
     public required string Image { init; get; }
-    
+
     [JsonPropertyName("color")]
     public required Color Color { init; get; }
+
+    [JsonPropertyName("uid")]
+    public required uint Uid { init; get; }
+
+    [JsonPropertyName("gid")]
+    public required uint Gid { init; get; }
 }

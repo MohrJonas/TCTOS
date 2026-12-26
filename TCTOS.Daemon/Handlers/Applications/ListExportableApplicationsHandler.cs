@@ -8,43 +8,67 @@ namespace TCTOS.Daemon.Handlers.Applications;
 
 public sealed class ListExportableApplicationsHandler(DiContainer container) : IMessageHandler
 {
+    private static readonly string[] _defaultSearchPaths = [
+        "/usr/share/applications",
+        // Flatpak apps
+        "/var/lib/flatpak/exports/share/applications"
+    ];
+
     public Task<Result<SocketResponse>> HandleMessage(SocketMessage message) => RunCatchingAsync(async () =>
     {
         var logger = container.Get<ILogger>();
 
-        logger.LogInformation("Handling list exported apps message");
+        logger.LogInformation("Handling list exportable applications message");
 
         var listExportableAppMessage = (ListExportableApplicationsMessage)message;
 
         var incusFileSystem = container.Get<IIncusFileSystem>();
-        try
-        {
-            var preparationResult = await incusFileSystem.PrepareFileSystem(listExportableAppMessage.ContainerName);
-            if (preparationResult.HasFailed)
-                return new SocketResponse(error: preparationResult.Exception!.Message);
-            
-            List<string> exportableApps = [];
-            string[] searchPaths = ["/usr/share/applications", "/var/lib/flatpak/exports/share/applications"];
+        var incusClient = container.Get<IIncusClient>();
 
-            foreach (var searchPath in searchPaths)
+        var containerName = listExportableAppMessage.ContainerName;
+
+        List<string> exportableApps = [];
+
+        var shell = await IncusHelpers.GetShellAsync(containerName, logger, incusClient);
+
+        string[] pathsToCheck;
+        if(shell == null)
+        {
+            logger.LogWarning("Found no shell to execute, falling back to hardcoded paths");
+            pathsToCheck = _defaultSearchPaths;
+        }
+        else
+        {
+            var pathValue = await IncusHelpers.GetContainerVariableAsync(containerName, shell, "XDG_DATA_DIRS", logger, incusClient);
+            if(pathValue == null)
             {
-                var doesExistResult = await incusFileSystem.DoesDirectoryExistAsync(searchPath);
-                if (doesExistResult.HasFailed)
-                    return new SocketResponse(error: doesExistResult.Exception!.Message);
-                if (!doesExistResult.GetOrThrow())
-                    continue;
-                var listFilesResult = await incusFileSystem.ListFilesAsync(searchPath);
-                if (listFilesResult.HasFailed)
-                    return new SocketResponse(error: listFilesResult.Exception!.Message);
-                foreach (var filePath in listFilesResult.GetOrThrow())
-                    exportableApps.AddRange(filePath);
+                logger.LogWarning("Error reading container $XDG_DATA_DIRS variable, falling back to hardcoded paths");
+                pathsToCheck = _defaultSearchPaths;
             }
+            else
+            {
+                pathsToCheck = pathValue
+                    .Split(":", StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
+                    .Select(static path => Path.Combine(path, "applications"))
+                    .ToArray();
+                logger.LogTrace("Paths to check are: {Paths}", string.Join(", ", pathsToCheck));
+            }
+        }
 
-            return new SocketResponse(data: exportableApps);
-        }
-        finally
+        foreach (var searchPath in pathsToCheck)
         {
-            (await incusFileSystem.DisposeFileSystem(listExportableAppMessage.ContainerName)).ThrowIfFailed();
+            var doesExistResult = await incusFileSystem.DoesDirectoryExistAsync(containerName, searchPath);
+            if (doesExistResult.HasFailed)
+                return new SocketResponse(error: doesExistResult.Exception!.Message);
+            if (!doesExistResult.GetOrThrow())
+                continue;
+            var listFilesResult = await incusFileSystem.ListFilesAsync(containerName, searchPath);
+            if (listFilesResult.HasFailed)
+                return new SocketResponse(error: listFilesResult.Exception!.Message);
+            foreach (var filePath in listFilesResult.GetOrThrow())
+                exportableApps.Add(filePath);
         }
+
+        return new SocketResponse(data: exportableApps);
     });
 }

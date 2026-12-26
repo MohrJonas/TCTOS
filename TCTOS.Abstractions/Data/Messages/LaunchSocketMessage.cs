@@ -6,16 +6,19 @@ public sealed record LaunchSocketMessage() : SocketMessage(SocketMessageTypes.La
 {
     [JsonPropertyName("uid")]
     public required uint Uid { init; get; }
-    
+
     [JsonPropertyName("gid")]
     public required uint Gid { init; get; }
-    
+
     [JsonPropertyName("containerName")]
     public required string ContainerName { init; get; }
-    
+
     [JsonPropertyName("command")]
     public required string Command { init; get; }
-    
+
     [JsonPropertyName("args")]
     public string[]? Args { init; get; }
+
+    [JsonPropertyName("waitForExit")]
+    public bool WaitForExit { init; get; } = true;
 }

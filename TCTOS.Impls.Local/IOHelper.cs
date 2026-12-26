@@ -15,29 +15,23 @@ public static class IoHelper
         UnixFileMode.GroupRead |
         UnixFileMode.GroupExecute |
         UnixFileMode.OtherRead |
-        UnixFileMode.OtherExecute; 
-     
+        UnixFileMode.OtherExecute;
+
     public static void CreateDirectory(string directoryPath, UnixFileMode fileMode)
     {
         Directory.CreateDirectory(directoryPath);
-#pragma warning disable CA1416
         File.SetUnixFileMode(directoryPath, fileMode);
-#pragma warning restore CA1416
     }
 
     public static async Task WriteTextFileAsync(string filePath, string fileContents, UnixFileMode fileMode)
     {
         await File.WriteAllTextAsync(filePath, fileContents);
-#pragma warning disable CA1416
         File.SetUnixFileMode(filePath, fileMode);
-#pragma warning restore CA1416
     }
 
     public static async Task WriteBinaryFileAsync(string filePath, byte[] fileContents, UnixFileMode fileMode)
     {
         await File.WriteAllBytesAsync(filePath, fileContents);
-#pragma warning disable CA1416
         File.SetUnixFileMode(filePath, fileMode);
-#pragma warning restore CA1416
     }
 }

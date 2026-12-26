@@ -29,15 +29,20 @@ public record ResponseBase
     [JsonConverter(typeof(EmptyStringToNullConverter))]
     public string? Error { init; get; }
 
+    public virtual string? ErrorMessage => Error;
+
     public void ThrowOnError()
     {
-        if (Error != null)
-            throw new IncusClientException($"{Error} (Error Code {ErrorCode})");
+        if (ErrorMessage is { } message)
+            throw new IncusClientException(
+                ErrorCode is { } code ? $"{message} (Error Code {code})" : message,
+                ErrorCode
+            );
     }
 
     public bool IsError()
     {
-        return Error != null;
+        return ErrorMessage != null;
     }
 }
 

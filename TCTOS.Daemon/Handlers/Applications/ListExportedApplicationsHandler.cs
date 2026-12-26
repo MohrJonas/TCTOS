@@ -12,14 +12,14 @@ public sealed class ListExportedApplicationsHandler(DiContainer container) : IMe
     {
         var logger = container.Get<ILogger>();
 
-        logger.LogInformation("Handling list exported apps message");
+        logger.LogInformation("Handling list exported applications message");
 
         var listAppsMessage = (ListExportedApplicationsSocketMessage)message;
 
         var computer = container.Get<IComputer>();
 
         var listResult = await computer.ListDesktopFilesAsync(listAppsMessage.ContainerName);
-        
+
         return listResult.HasFailed
             ? new SocketResponse(error: listResult.Exception!.Message)
             : new SocketResponse(data: listResult.GetOrThrow());

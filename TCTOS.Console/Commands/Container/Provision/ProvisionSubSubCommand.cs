@@ -1,12 +1,14 @@
+using TCTOS.Common;
+
 namespace TCTOS.Console.Commands.Container.Provision;
 
 public sealed class ProvisionSubSubCommand : CommandBase
 {
-    public ProvisionSubSubCommand()
-        : base("provision", "Container provision-related commands", ["prov"])
+    public ProvisionSubSubCommand(DiContainer container)
+        : base("provision", "Container provision-related commands", container, ["prov"])
     {
-        Subcommands.Add(new ProvisionContainerCommand());
-        Subcommands.Add(new EditContainerProvisionCommand());
-        Subcommands.Add(new ShowContainerProvisionCommand());
+        Subcommands.Add(new ProvisionContainerCommand(container));
+        Subcommands.Add(new EditContainerProvisionCommand(container));
+        Subcommands.Add(new ShowContainerProvisionCommand(container));
     }
 }

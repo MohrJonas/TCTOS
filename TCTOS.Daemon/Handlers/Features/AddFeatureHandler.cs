@@ -24,7 +24,7 @@ public sealed class AddFeatureHandler(DiContainer container) : IMessageHandler
 
         if (!availableFeatureNames.Contains(addFeatureMessage.FeatureName))
             return new SocketResponse(error: $"Feature \"{addFeatureMessage.FeatureName}\" does not exist");
-        
+
         var fileSystem = container.Get<IFileSystem>();
 
         var containerConfigurationResult =
@@ -37,11 +37,11 @@ public sealed class AddFeatureHandler(DiContainer container) : IMessageHandler
             return new SocketResponse(
                 error: $"Configuration for container {addFeatureMessage.ContainerName} not found");
 
-        containerConfiguration.FeatureNames = [..containerConfiguration.FeatureNames, addFeatureMessage.FeatureName];
+        containerConfiguration.FeatureNames = [.. containerConfiguration.FeatureNames, addFeatureMessage.FeatureName];
 
         var setConfigurationResult =
             await fileSystem.SetContainerConfigurationAsync(addFeatureMessage.ContainerName, containerConfiguration);
-        
+
         return setConfigurationResult.HasFailed
             ? new SocketResponse(error: setConfigurationResult.Exception!.Message)
             : new SocketResponse();

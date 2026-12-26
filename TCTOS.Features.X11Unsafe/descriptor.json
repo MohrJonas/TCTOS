@@ -1,0 +1,6 @@
+{
+    "name": "x11-unsafe",
+    "description": "Passes the host's X11 socket directly into the container without isolation. The container gets full access to the host X display (keystroke injection, screen capture).",
+    "conflicts": ["x11"],
+    "depends": []
+}

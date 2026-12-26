@@ -1,4 +1,5 @@
 using TCTOS.Common;
+using TCTOS.Features.Abstractions;
 
 namespace TCTOS.Abstractions;
 
@@ -25,7 +26,7 @@ public interface IFeatureRunner
         IEnvironmentVariableProvider environmentVariableProvider,
         ICommandRunner commandRunner,
         IBackgroundCommandRunner backgroundCommandRunner,
-        IDictionary<string, string> env);
+        IDictionary<string, string> env, StartupReason startupReason);
 
     public Task<Result> UnapplyFeature(
         string featureScriptText,
@@ -36,5 +37,5 @@ public interface IFeatureRunner
         IUserInformationCollector userInformationCollector,
         IEnvironmentVariableProvider environmentVariableProvider,
         ICommandRunner commandRunner,
-        IBackgroundCommandRunner backgroundCommandRunner);
+        IBackgroundCommandRunner backgroundCommandRunner, ShutdownReason shutdownReason);
 }
