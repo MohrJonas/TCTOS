@@ -36,14 +36,14 @@ def is_systemd_service_active(service_name: str) -> bool:
     result = run(["systemctl", "is-active", service_name], text=True, check=False, capture_output=True)
     return result.returncode == 0
 
-def run_checked(command: list[str], logTarget: Callable[[str]]) -> None:
+def run_checked(command: list[str], logTarget: Callable[[str], None]) -> None:
     res = run(command, text=True, check=False, capture_output=True)
     logTarget(res.stdout)
     logTarget(res.stderr)
     if(res.returncode != 0):
         raise RuntimeError(f"'{' '.join(command)}' failed with exit code {res.returncode}: {res.stderr.strip()}")
 
-def run_internal(uid: int, gid: int, program: list[str], logTarget: Callable[[str]]) -> None:
+def run_internal(uid: int, gid: int, program: list[str], logTarget: Callable[[str], None]) -> None:
     pwd = getpwuid(uid)
     gid = resolve_gid(gid, pwd)
     grp = getgrgid(gid)
@@ -102,7 +102,7 @@ def run_internal(uid: int, gid: int, program: list[str], logTarget: Callable[[st
     if(len(program) == 0):
         shell = get_shell([pwd.pw_shell])
         logTarget(f"Picked up shell to use: {shell}")
-        
+
         if(shell is None):
             raise RuntimeError("No program defined and no shell found")
 

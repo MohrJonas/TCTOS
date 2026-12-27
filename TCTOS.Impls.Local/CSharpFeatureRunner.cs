@@ -6,16 +6,10 @@ using TCTOS.Features.Abstractions;
 
 namespace TCTOS.Impls.Local;
 
-public sealed class CSharpFeatureRunner : IFeatureRunner
+public sealed class CSharpFeatureRunner(ILoggerFactory loggerFactory) : IFeatureRunner
 {
-    private readonly ILoggerFactory loggerFactory;
-    private readonly ILogger logger;
-
-    public CSharpFeatureRunner(ILoggerFactory loggerFactory)
-    {
-        this.loggerFactory = loggerFactory;
-        logger = loggerFactory.CreateLogger<CSharpFeatureRunner>();
-    }
+    private readonly ILoggerFactory loggerFactory = loggerFactory;
+    private readonly ILogger logger = loggerFactory.CreateLogger<CSharpFeatureRunner>();
 
     private IFeature GetFeatureFromBase64Assembly(string base64String)
     {
@@ -75,7 +69,8 @@ public sealed class CSharpFeatureRunner : IFeatureRunner
     public async Task<Result> ApplyFeature(string featureScriptText, string containerName, IFileSystem fileSystem, IIncusClient incusClient,
         INonPersistentStorage nonPersistentStorage, IUserInformationCollector userInformationCollector,
         IEnvironmentVariableProvider environmentVariableProvider, ICommandRunner commandRunner,
-        IBackgroundCommandRunner backgroundCommandRunner, IDictionary<string, string> env, StartupReason startupReason)
+        IBackgroundCommandRunner backgroundCommandRunner, IDictionary<string, string> env, StartupReason startupReason,
+        uint uid, uint gid)
     {
         var featureInstance = GetFeatureFromBase64Assembly(featureScriptText);
         var featureLogger = CreateFeatureLogger(featureInstance);
@@ -91,6 +86,8 @@ public sealed class CSharpFeatureRunner : IFeatureRunner
             BackgroundCommandRunner = backgroundCommandRunner,
             CommandRunner = commandRunner,
             ContainerEnvironmentVariables = env,
+            ContainerUid = uid,
+            ContainerGid = gid,
             Logger = featureLogger
         }, startupReason);
         if (result.HasFailed)

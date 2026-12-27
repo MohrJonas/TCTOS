@@ -3,6 +3,7 @@ using System.CommandLine;
 using TCTOS.Abstractions.Data.Messages;
 using TCTOS.Client.Common;
 using TCTOS.Common;
+using TCTOS.Operations;
 
 namespace TCTOS.Console.Commands.Container.Snapshot;
 
@@ -23,7 +24,7 @@ public sealed class CreateSnapshotCommand(DiContainer container) : CommandBase("
         var plain = parseResult.GetRequiredValue(SharedOptions.PlainOption);
         var containerName = parseResult.GetRequiredValue(SharedArguments.ContainerNameArgument);
         var snapshotName = parseResult.GetValue(CreateSnapshotCommandArguments.SnapshotNameArgument)
-                           ?? DateTime.UtcNow.ToString("yyyyMMdd-HHmmss");
+                           ?? SnapshotNameGenerator.Default(DateTime.UtcNow);
 
         var socketPath = parseResult.GetRequiredValue(SharedOptions.SocketPathOption);
 

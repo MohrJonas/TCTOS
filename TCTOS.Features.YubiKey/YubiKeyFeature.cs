@@ -66,7 +66,12 @@ public sealed class YubiKeyFeature : IFeature
                     new IncusUnixCharDevice
                     {
                         Path = yubiKey.HidrawPath,
-                        Source = yubiKey.HidrawPath
+                        Source = yubiKey.HidrawPath,
+                        Uid = featureContext.ContainerUid ??
+                              throw new InvalidOperationException("Container uid is not set"),
+                        Gid = featureContext.ContainerGid ??
+                              throw new InvalidOperationException("Container gid is not set"),
+                        Mode = "0660"
                     })).ThrowIfFailed();
                 featureContext.Logger.LogInformation(
                     "Passed YubiKey {HidrawPath} (USB bus {UsbBusNum}, device {UsbDevNum}) through to container {ContainerName}",

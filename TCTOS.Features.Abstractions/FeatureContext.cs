@@ -14,5 +14,9 @@ public sealed class FeatureContext
     public required IBackgroundCommandRunner BackgroundCommandRunner { init; get; }
     public required ICommandRunner CommandRunner { init; get; }
     public required IDictionary<string, string> ContainerEnvironmentVariables { init; get; }
+
+    // Only set while applying a feature at container start: the uid/gid the container user runs as.
+    public uint? ContainerUid { init; get; }
+    public uint? ContainerGid { init; get; }
     public ILogger Logger { init; get; } = NullLogger.Instance;
 }

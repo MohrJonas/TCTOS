@@ -24,7 +24,7 @@ public sealed class DaemonProtocolFastTests(ReleaseFixture fixture)
         // Adding a feature breaks this on purpose: update the expected list together with the feature.
         var features = await ListFeaturesAsync();
         var names = features.Select(f => f.Name).OrderBy(n => n, StringComparer.Ordinal).ToArray();
-        Assert.Equal(new[] { "gpu", "pipewire", "pulse", "wayland", "x11", "x11-unsafe", "yubikey" }, names);
+        Assert.Equal(new[] { "gpu", "kvm", "pipewire", "pulse", "wayland", "x11", "x11-unsafe", "yubikey" }, names);
     }
 
     [Fact]

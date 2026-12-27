@@ -115,7 +115,9 @@ public static class StartContainerOperation
                     commandRunner,
                     backgroundCommandRunner,
                     env,
-                    startupReason
+                    startupReason,
+                    uid,
+                    gid
                 )).ThrowIfFailed();
 
                 enabledFeatures.Add(featureName);

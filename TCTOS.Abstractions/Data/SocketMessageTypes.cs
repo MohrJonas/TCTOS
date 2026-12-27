@@ -11,6 +11,9 @@ public static class SocketMessageTypes
     public const string CreateContainer = "createContainer";
     public const string DeleteContainer = "deleteContainer";
 
+    // Doctor
+    public const string Doctor = "doctor";
+
     // Provisioning
     public const string ProvisionContainer = "provisionContainer";
     public const string SetProvisioningContent = "setProvision";

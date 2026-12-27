@@ -1,0 +1,27 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:TCTOS.GUI.ViewModels"
+        x:Class="TCTOS.GUI.Dialogs.DoctorDialog"
+        x:DataType="vm:DoctorDialogViewModel"
+        Title="{CompiledBinding Title}"
+        Width="360"
+        SizeToContent="Height"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner">
+  <StackPanel Margin="24" Spacing="16">
+    <ProgressBar IsIndeterminate="True"
+                 Height="4"
+                 IsVisible="{CompiledBinding IsBusy}" />
+
+    <TextBlock Classes="error"
+               Text="{CompiledBinding Error}"
+               IsVisible="{CompiledBinding HasError}"
+               TextWrapping="Wrap" />
+
+    <Button Content="Close"
+            IsCancel="True"
+            HorizontalAlignment="Right"
+            IsVisible="{CompiledBinding HasError}"
+            Command="{CompiledBinding CancelCommand}" />
+  </StackPanel>
+</Window>

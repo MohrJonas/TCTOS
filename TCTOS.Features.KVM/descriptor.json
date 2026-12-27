@@ -1,0 +1,6 @@
+{
+    "name": "kvm",
+    "description": "Pass the host's KVM device (/dev/kvm) into the container",
+    "conflicts": [],
+    "depends": []
+}

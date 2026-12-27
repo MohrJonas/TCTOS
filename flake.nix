@@ -12,6 +12,7 @@
       nixosModules = {
         tctos = ./nix/module.nix;
         console = ./nix/console-module.nix;
+        gui = ./nix/gui-module.nix;
         default = self.nixosModules.tctos;
       };
 
@@ -22,6 +23,7 @@
         {
           tctos = pkgs.callPackage ./nix/package.nix { };
           tccc = pkgs.callPackage ./nix/console.nix { };
+          tctos-gui = pkgs.callPackage ./nix/gui.nix { };
           default = self.packages.${system}.tctos;
         });
     };

@@ -20,6 +20,7 @@ public sealed class BaseCommand : RootCommand
         Subcommands.Add(new FeaturesCommand(container));
         Subcommands.Add(new LaunchCommand(container));
         Subcommands.Add(new ExecCommand(container));
+        Subcommands.Add(new DoctorCommand(container));
         //Subcommands.Add(new InitializeOsCommand(container));
         ShowHelpWhenNoSubcommandGiven(this);
     }

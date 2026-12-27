@@ -5,6 +5,7 @@ using TCTOS.Abstractions;
 using TCTOS.Client.Common;
 using TCTOS.Common;
 using TCTOS.Features.Abstractions;
+using TCTOS.Operations;
 
 namespace TCTOS.Console.Commands.Container;
 
@@ -28,7 +29,7 @@ public sealed class StartContainerCommand(DiContainer container) : CommandBase("
             StartupReason = StartupReason.ManualStart,
             Gid = userInformationCollector.GetGid(),
             Uid = userInformationCollector.GetUid(),
-            Environment = GetAllEnvironmentVariables()
+            Environment = ProcessEnvironment.CaptureCurrent()
         });
 
         var response = plain
@@ -44,14 +45,5 @@ public sealed class StartContainerCommand(DiContainer container) : CommandBase("
 
         if (response.Message != null)
             Spectre.Console.AnsiConsole.MarkupLine($"[yellow]{Spectre.Console.Markup.Escape(response.Message)}[/]");
-    }
-
-    private static Dictionary<string, string> GetAllEnvironmentVariables()
-    {
-        Dictionary<string, string> vars = [];
-        var rawVars = Environment.GetEnvironmentVariables();
-        foreach (string key in rawVars.Keys)
-            vars[key] = (string)rawVars[key]!;
-        return vars;
     }
 }

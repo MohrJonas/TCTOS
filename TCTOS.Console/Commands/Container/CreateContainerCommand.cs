@@ -6,7 +6,7 @@ using TCTOS.Abstractions.Data.Messages;
 using TCTOS.Abstractions;
 using TCTOS.Client.Common;
 using TCTOS.Common;
-using KnownColor = System.Drawing.KnownColor;
+using TCTOS.Operations;
 
 namespace TCTOS.Console.Commands.Container;
 
@@ -41,36 +41,10 @@ public static class CreateContainerCommandOptions
                 return null;
             }
 
-            if (Enum.TryParse<KnownColor>(res.Tokens[0].Value, true, out var knownColor))
-            {
-                var drawingColor = System.Drawing.Color.FromKnownColor(knownColor);
-                return new Color
-                {
-                    Red = drawingColor.R,
-                    Green = drawingColor.G,
-                    Blue = drawingColor.B
-                };
-            }
-
-            var parts = res.Tokens[0].Value.Split(",", StringSplitOptions.TrimEntries);
-            if (parts.Length != 3)
-            {
-                res.AddError($"Got {parts.Length} color components, expected 3");
-                return null;
-            }
-
-            if (!byte.TryParse(parts[0], out var redValue))
-                res.AddError("Red has to be a number between 0 and 255");
-            if (!byte.TryParse(parts[1], out var greenValue))
-                res.AddError("Green has to be a number between 0 and 255");
-            if (!byte.TryParse(parts[2], out var blueValue))
-                res.AddError("Blue has to be a number between 0 and 255");
-            return new Color
-            {
-                Red = redValue,
-                Green = greenValue,
-                Blue = blueValue
-            };
+            var result = ColorParser.Parse(res.Tokens[0].Value);
+            foreach (var error in result.Errors)
+                res.AddError(error);
+            return result.Color;
         }
     };
 }

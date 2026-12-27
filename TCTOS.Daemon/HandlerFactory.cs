@@ -45,6 +45,7 @@ public static class HandlerFactory
         SocketMessageTypes.DetachNetworkAcls => new DetachNetworkAclsHandler(container),
         SocketMessageTypes.ExportBinary => new ExportBinaryHandler(container),
         SocketMessageTypes.ListExportableBinaries => new ListExportableBinariesHandler(container),
+        SocketMessageTypes.Doctor => new DoctorHandler(container),
         _ => null
     };
 }

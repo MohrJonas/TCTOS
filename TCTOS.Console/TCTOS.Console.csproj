@@ -25,5 +25,6 @@
         <ProjectReference Include="..\TCTOS.Client.Common\TCTOS.Client.Common.csproj" />
         <ProjectReference Include="..\TCTOS.Common\TCTOS.Common.csproj"/>
         <ProjectReference Include="..\TCTOS.Impls.Local\TCTOS.Impls.Local.csproj"/>
+        <ProjectReference Include="..\TCTOS.Operations\TCTOS.Operations.csproj"/>
     </ItemGroup>
 </Project>

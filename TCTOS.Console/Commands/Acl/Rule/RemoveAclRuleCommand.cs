@@ -3,6 +3,7 @@ using System.CommandLine;
 using TCTOS.Abstractions.Data.Messages;
 using TCTOS.Client.Common;
 using TCTOS.Common;
+using TCTOS.Operations;
 
 namespace TCTOS.Console.Commands.Acl.Rule;
 
@@ -24,8 +25,7 @@ public sealed class RemoveAclRuleCommand(DiContainer container) : CommandBase("r
         var index = parseResult.GetRequiredValue(RemoveAclRuleCommandArguments.IndexArgument);
         var socketPath = parseResult.GetRequiredValue(SharedOptions.SocketPathOption);
 
-        if (index < 1)
-            "The rule index must be 1 or greater".ExitWithError();
+        NetworkAclRuleValidator.ValidateRemoveRuleIndex(index)?.ExitWithError();
 
         logger.LogDebug("Removing rule {Index} from network ACL {AclName}", index, aclName);
 

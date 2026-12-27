@@ -5,6 +5,7 @@ using TCTOS.Abstractions.Data.Messages;
 using TCTOS.Client.Common;
 using TCTOS.Common;
 using TCTOS.Features.Abstractions;
+using TCTOS.Operations;
 
 namespace TCTOS.Console.Commands;
 
@@ -45,7 +46,7 @@ public sealed class ExecCommand : CommandBase
             Gid = userInformationCollector.GetGid(),
             Uid = userInformationCollector.GetUid(),
             StartupReason = StartupReason.ManualStart,
-            Environment = GetAllEnvironmentVariables()
+            Environment = ProcessEnvironment.CaptureCurrent()
         });
 
         var envKey = $"{containerName}-env";
@@ -76,14 +77,5 @@ public sealed class ExecCommand : CommandBase
 
         if (exitCode != 0)
             Environment.Exit(exitCode ?? 1);
-    }
-
-    private static Dictionary<string, string> GetAllEnvironmentVariables()
-    {
-        Dictionary<string, string> vars = [];
-        var rawVars = Environment.GetEnvironmentVariables();
-        foreach (string key in rawVars.Keys)
-            vars[key] = (string)rawVars[key]!;
-        return vars;
     }
 }

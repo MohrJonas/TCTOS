@@ -26,7 +26,7 @@ public interface IFeatureRunner
         IEnvironmentVariableProvider environmentVariableProvider,
         ICommandRunner commandRunner,
         IBackgroundCommandRunner backgroundCommandRunner,
-        IDictionary<string, string> env, StartupReason startupReason);
+        IDictionary<string, string> env, StartupReason startupReason, uint uid, uint gid);
 
     public Task<Result> UnapplyFeature(
         string featureScriptText,

@@ -4,6 +4,7 @@ using Spectre.Console;
 using TCTOS.Abstractions.Data.Messages;
 using TCTOS.Client.Common;
 using TCTOS.Common;
+using TCTOS.Operations;
 
 namespace TCTOS.Console.Commands.Acl.Rule;
 
@@ -59,14 +60,7 @@ public sealed class AddAclRuleCommand(DiContainer container) : CommandBase("add"
         var index = parseResult.GetValue(AddAclRuleCommandOptions.IndexOption);
         var socketPath = parseResult.GetRequiredValue(SharedOptions.SocketPathOption);
 
-        if (action is not ("allow" or "deny"))
-            "--action must be allow or deny".ExitWithError();
-        if (protocol is not (null or "tcp" or "udp"))
-            "--protocol must be tcp or udp".ExitWithError();
-        if (port is not null && protocol is null)
-            "--port requires --protocol tcp or --protocol udp".ExitWithError();
-        if (index is < 1)
-            "--index must be 1 or greater".ExitWithError();
+        NetworkAclRuleValidator.ValidateAddRule(action, protocol, port, index)?.ExitWithError();
 
         logger.LogDebug("Adding {Action} rule to network ACL {AclName}", action, aclName);
 

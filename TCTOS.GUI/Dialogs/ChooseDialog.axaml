@@ -1,0 +1,27 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:TCTOS.GUI.ViewModels"
+        x:Class="TCTOS.GUI.Dialogs.ChooseDialog"
+        x:DataType="vm:ChooseDialogViewModel"
+        Title="{CompiledBinding Title}"
+        Width="460"
+        SizeToContent="Height"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner">
+  <Grid RowDefinitions="*,Auto">
+    <StackPanel Margin="24,24,24,16" Spacing="12">
+      <TextBlock Classes="section" Text="{CompiledBinding Title}" />
+      <TextBlock Classes="subtle" Text="{CompiledBinding Message}" TextWrapping="Wrap" />
+      <Border Classes="card" Padding="0">
+        <ListBox ItemsSource="{CompiledBinding Options}"
+                 SelectedItem="{CompiledBinding SelectedOption, Mode=TwoWay}"
+                 MaxHeight="280" />
+      </Border>
+      <TextBlock Classes="error" Text="{CompiledBinding Error}" IsVisible="{CompiledBinding HasError}" TextWrapping="Wrap" />
+    </StackPanel>
+    <StackPanel Grid.Row="1" Margin="24,0,24,24" Spacing="8" Orientation="Horizontal" HorizontalAlignment="Right">
+      <Button Content="Cancel" IsCancel="True" Command="{CompiledBinding CancelCommand}" />
+      <Button Classes="accent" Content="{CompiledBinding ConfirmText}" IsDefault="True" Command="{CompiledBinding SubmitCommand}" />
+    </StackPanel>
+  </Grid>
+</Window>

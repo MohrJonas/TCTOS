@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <OutputType>WinExe</OutputType>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <AssemblyName>tctos-gui</AssemblyName>
+        <Authors>Jonas Mohr</Authors>
+        <Description>Management GUI for The ConTainer Operating System</Description>
+        <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+        <!-- Windows are only constructed in code (never loaded via avares://), so the designer-ctor warning does not apply. -->
+        <NoWarn>$(NoWarn);AVLN3001</NoWarn>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <Using Include="TCTOS.Common.ResultStatics" Static="True"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Avalonia"/>
+        <PackageReference Include="Avalonia.Desktop"/>
+        <PackageReference Include="Avalonia.Themes.Fluent"/>
+        <PackageReference Include="Avalonia.Fonts.Inter"/>
+        <PackageReference Include="Avalonia.Controls.ColorPicker"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\TCTOS.Abstractions\TCTOS.Abstractions.csproj"/>
+        <ProjectReference Include="..\TCTOS.Client.Common\TCTOS.Client.Common.csproj"/>
+        <ProjectReference Include="..\TCTOS.Common\TCTOS.Common.csproj"/>
+        <ProjectReference Include="..\TCTOS.Impls.Local\TCTOS.Impls.Local.csproj"/>
+        <ProjectReference Include="..\TCTOS.Operations\TCTOS.Operations.csproj"/>
+    </ItemGroup>
+</Project>

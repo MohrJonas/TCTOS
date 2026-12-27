@@ -34,4 +34,5 @@ namespace TCTOS.Abstractions.Data;
 [JsonDerivedType(typeof(DetachNetworkAclsSocketMessage), typeDiscriminator: SocketMessageTypes.DetachNetworkAcls)]
 [JsonDerivedType(typeof(ListExportableBinariesMessage), typeDiscriminator: SocketMessageTypes.ListExportableBinaries)]
 [JsonDerivedType(typeof(ExportBinarySocketMessage), typeDiscriminator: SocketMessageTypes.ExportBinary)]
+[JsonDerivedType(typeof(DoctorSocketMessage), typeDiscriminator: SocketMessageTypes.Doctor)]
 public record SocketMessage([property: JsonPropertyName("type")] string MessageType);

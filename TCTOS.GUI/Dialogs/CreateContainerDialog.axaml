@@ -1,0 +1,106 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:TCTOS.GUI.ViewModels"
+        x:Class="TCTOS.GUI.Dialogs.CreateContainerDialog"
+        x:DataType="vm:CreateContainerDialogViewModel"
+        Title="{CompiledBinding Title}"
+        Width="520"
+        SizeToContent="Height"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner">
+  <Grid RowDefinitions="*,Auto">
+    <StackPanel Margin="24,24,24,16" Spacing="12">
+      <TextBlock Classes="section" Text="{CompiledBinding Title}" />
+
+      <StackPanel Spacing="12" IsEnabled="{CompiledBinding !IsBusy}">
+        <TextBlock Classes="label" Text="Name" />
+        <TextBox Text="{CompiledBinding Name, Mode=TwoWay}" />
+
+        <TextBlock Classes="label" Text="Image" />
+        <Button x:Name="ImageButton"
+                HorizontalAlignment="Stretch"
+                HorizontalContentAlignment="Left"
+                Content="{CompiledBinding ImageDisplay}"
+                Command="{CompiledBinding OpenImagePickerCommand}"
+                IsEnabled="{CompiledBinding CanPickImage}" />
+        <ProgressBar IsIndeterminate="True" Height="4" IsVisible="{CompiledBinding IsLoadingImages}" />
+        <Popup x:Name="ImagePopup"
+               Placement="Bottom"
+               IsOpen="{CompiledBinding IsImagePickerOpen, Mode=TwoWay}"
+               IsLightDismissEnabled="True">
+          <Border x:Name="PickerPanel" Classes="card" Padding="8">
+            <StackPanel Spacing="8">
+              <TextBox x:Name="ImageSearchBox"
+                       PlaceholderText="Search images"
+                       Text="{CompiledBinding ImageSearch, Mode=TwoWay}" />
+              <ListBox x:Name="ImageList"
+                       ItemsSource="{CompiledBinding FilteredImages}"
+                       MaxHeight="260" />
+            </StackPanel>
+          </Border>
+        </Popup>
+
+        <TextBlock Classes="label" Text="Description" />
+        <TextBox Text="{CompiledBinding Description, Mode=TwoWay}" />
+
+        <TextBlock Classes="label" Text="Color" />
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
+          <Border Width="64"
+                  Height="64"
+                  CornerRadius="8"
+                  Background="{CompiledBinding ColorPreview.Brush}" />
+          <StackPanel Grid.Column="1" Spacing="6">
+            <ColorPicker Color="{CompiledBinding PickerColor, Mode=TwoWay}" />
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <ItemsControl ItemsSource="{CompiledBinding Presets}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" Spacing="2" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:ColorPreset">
+                    <Button Command="{CompiledBinding ApplyCommand}" ToolTip.Tip="{CompiledBinding Name}" Padding="4">
+                      <Border Width="24"
+                              Height="24"
+                              CornerRadius="12"
+                              Background="{CompiledBinding Color.Brush}" />
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <TextBlock Classes="subtle" Text="{CompiledBinding ColorPreview.Text}" VerticalAlignment="Center" />
+            </StackPanel>
+          </StackPanel>
+        </Grid>
+
+        <TextBlock Classes="label" Text="Features" />
+        <Border Classes="card" Padding="0">
+          <ListBox ItemsSource="{CompiledBinding Features}" MaxHeight="220">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:FeatureChoice">
+                <StackPanel Spacing="2">
+                  <CheckBox Content="{CompiledBinding Name}"
+                            IsChecked="{CompiledBinding IsSelected, Mode=TwoWay}"
+                            IsEnabled="{CompiledBinding IsEnabled}" />
+                  <TextBlock Classes="subtle" Text="{CompiledBinding Description}" TextWrapping="Wrap" Margin="26,0,0,0" />
+                </StackPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Border>
+      </StackPanel>
+
+      <StackPanel Spacing="6" IsVisible="{CompiledBinding IsBusy}">
+        <ProgressBar IsIndeterminate="True" Height="4" />
+        <TextBlock Classes="subtle" Text="Creating container..." />
+      </StackPanel>
+
+      <TextBlock Classes="error" Text="{CompiledBinding Error}" IsVisible="{CompiledBinding HasError}" TextWrapping="Wrap" />
+    </StackPanel>
+    <StackPanel Grid.Row="1" Margin="24,0,24,24" Spacing="8" Orientation="Horizontal" HorizontalAlignment="Right">
+      <Button Content="Cancel" IsCancel="True" Command="{CompiledBinding CancelCommand}" IsEnabled="{CompiledBinding !IsBusy}" />
+      <Button Classes="accent" Content="{CompiledBinding ConfirmText}" IsDefault="True" Command="{CompiledBinding SubmitCommand}" IsEnabled="{CompiledBinding !IsBusy}" />
+    </StackPanel>
+  </Grid>
+</Window>

@@ -1,0 +1,303 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:TCTOS.GUI.ViewModels"
+        x:Class="TCTOS.GUI.ContainerWindow"
+        x:DataType="vm:ContainerViewModel"
+        Title="{CompiledBinding Title}"
+        Width="900"
+        Height="640"
+        MinWidth="700"
+        MinHeight="480"
+        WindowStartupLocation="CenterOwner">
+  <Grid RowDefinitions="Auto,*,Auto" Margin="24,20">
+
+    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,16">
+      <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+        <TextBlock Classes="heading" Text="{CompiledBinding DisplayName}" />
+        <Border Classes="pill" Classes.stopped="{CompiledBinding InfoStopped}" VerticalAlignment="Center">
+          <TextBlock Text="{CompiledBinding Info.Status}" />
+        </Border>
+      </StackPanel>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+        <Button Content="Start" Command="{CompiledBinding StartCommand}" />
+        <Button Content="Stop" Command="{CompiledBinding StopCommand}" />
+        <Button Content="Refresh" Command="{CompiledBinding RefreshCommand}" />
+        <Button Classes="danger" Content="Delete" Command="{CompiledBinding DeleteCommand}" />
+      </StackPanel>
+    </Grid>
+
+    <TabControl Grid.Row="1" SelectedIndex="{CompiledBinding SelectedTabIndex, Mode=TwoWay}">
+
+      <TabItem Header="Overview">
+        <Border Classes="card" Margin="0,12,0,0" VerticalAlignment="Top">
+          <Grid ColumnDefinitions="140,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto">
+            <TextBlock Classes="label" Margin="0,0,0,14" Text="NAME" />
+            <TextBlock Grid.Column="1" Margin="0,0,0,14" Text="{CompiledBinding Name}" />
+
+            <TextBlock Grid.Row="1" Classes="label" Margin="0,0,0,14" Text="STATUS" />
+            <TextBlock Grid.Row="1" Grid.Column="1" Margin="0,0,0,14" Text="{CompiledBinding Info.Status}" />
+
+            <TextBlock Grid.Row="2" Classes="label" Margin="0,0,0,14" Text="DESCRIPTION" />
+            <TextBlock Grid.Row="2" Grid.Column="1" Margin="0,0,0,14" TextWrapping="Wrap" Text="{CompiledBinding Info.Description}" />
+
+            <TextBlock Grid.Row="3" Classes="label" Margin="0,0,0,14" Text="FEATURES" />
+            <ItemsControl Grid.Row="3" Grid.Column="1" Margin="0,0,0,14"
+                          ItemsSource="{CompiledBinding Info.FeatureChips}"
+                          ItemTemplate="{StaticResource FeatureChipTemplate}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <WrapPanel />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+            </ItemsControl>
+
+            <TextBlock Grid.Row="4" Classes="label" Text="COLOR" />
+            <StackPanel Grid.Row="4" Grid.Column="1" Orientation="Horizontal" Spacing="8">
+              <Border Width="14"
+                      Height="14"
+                      CornerRadius="4"
+                      VerticalAlignment="Center"
+                      Background="{CompiledBinding Info.Color.Brush}" />
+              <TextBlock VerticalAlignment="Center" Text="{CompiledBinding Info.Color.Text}" />
+            </StackPanel>
+          </Grid>
+        </Border>
+      </TabItem>
+
+      <TabItem Header="Features">
+        <Grid RowDefinitions="Auto,*" Margin="0,12,0,0">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Classes="accent" Content="Apply" Command="{CompiledBinding ApplyFeaturesCommand}" />
+          </StackPanel>
+
+          <Border Grid.Row="1" Classes="card" Padding="0" Margin="0,12,0,0">
+            <Grid RowDefinitions="Auto,*">
+              <Grid ColumnDefinitions="64,180,2*,*,*,100" Margin="16,12,16,8">
+                <TextBlock Classes="label" Text="" />
+                <TextBlock Grid.Column="1" Classes="label" Text="NAME" />
+                <TextBlock Grid.Column="2" Classes="label" Text="DESCRIPTION" />
+                <TextBlock Grid.Column="3" Classes="label" Text="DEPENDS" />
+                <TextBlock Grid.Column="4" Classes="label" Text="CONFLICTS" />
+                <TextBlock Grid.Column="5" Classes="label" Text="STATE" />
+              </Grid>
+
+              <ListBox Grid.Row="1"
+                       Padding="0,0,0,8"
+                       ItemsSource="{CompiledBinding Features}">
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:FeatureItem">
+                    <Grid ColumnDefinitions="64,180,2*,*,*,100">
+                      <CheckBox VerticalAlignment="Center"
+                                IsChecked="{CompiledBinding IsSelected, Mode=TwoWay}" />
+                      <TextBlock Grid.Column="1" VerticalAlignment="Center" FontWeight="SemiBold" Text="{CompiledBinding Name}" />
+                      <TextBlock Grid.Column="2" VerticalAlignment="Center" Classes="subtle" TextWrapping="Wrap" Text="{CompiledBinding Description}" />
+                      <TextBlock Grid.Column="3" VerticalAlignment="Center" Text="{CompiledBinding Depends}" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Grid.Column="4" VerticalAlignment="Center" Text="{CompiledBinding Conflicts}" TextTrimming="CharacterEllipsis" />
+                      <Border Grid.Column="5"
+                              Classes="pill"
+                              Classes.off="{CompiledBinding !IsEnabled}"
+                              HorizontalAlignment="Left"
+                              VerticalAlignment="Center">
+                        <TextBlock Text="{CompiledBinding State}" />
+                      </Border>
+                    </Grid>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </Grid>
+          </Border>
+        </Grid>
+      </TabItem>
+
+      <TabItem Header="Provision">
+        <Grid RowDefinitions="Auto,*" Margin="0,12,0,0">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Content="Edit" Command="{CompiledBinding EditProvisionCommand}" />
+            <Button Classes="accent" Content="Apply" Command="{CompiledBinding ApplyProvisionCommand}" />
+          </StackPanel>
+          <TextBox Grid.Row="1"
+                   Margin="0,12,0,0"
+                   IsReadOnly="True"
+                   AcceptsReturn="True"
+                   TextWrapping="NoWrap"
+                   FontFamily="{StaticResource MonoFont}"
+                   Text="{CompiledBinding ProvisionText, Mode=OneWay}" />
+        </Grid>
+      </TabItem>
+
+      <TabItem Header="Snapshots">
+        <Grid RowDefinitions="Auto,*" Margin="0,12,0,0">
+          <Button Classes="accent"
+                  Width="32"
+                  Height="32"
+                  Padding="0"
+                  HorizontalAlignment="Right"
+                  ToolTip.Tip="New snapshot"
+                  Command="{CompiledBinding CreateSnapshotCommand}">
+            <PathIcon Classes="icon" Data="{StaticResource IconPlus}" />
+          </Button>
+
+          <Border Grid.Row="1" Classes="card" Padding="0" Margin="0,12,0,0">
+            <Grid RowDefinitions="Auto,*">
+              <Grid ColumnDefinitions="2*,*,90,*,*,80" Margin="16,12,16,8">
+                <TextBlock Classes="label" Text="NAME" />
+                <TextBlock Grid.Column="1" Classes="label" Text="CREATED" />
+                <TextBlock Grid.Column="2" Classes="label" Text="STATEFUL" />
+                <TextBlock Grid.Column="3" Classes="label" Text="SIZE" />
+                <TextBlock Grid.Column="4" Classes="label" Text="EXPIRES" />
+                <TextBlock Grid.Column="5" Classes="label" Text="" />
+              </Grid>
+
+              <ListBox Grid.Row="1"
+                       Padding="0,0,0,8"
+                       ItemsSource="{CompiledBinding Snapshots}">
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:SnapshotItem">
+                    <Grid ColumnDefinitions="2*,*,90,*,*,80">
+                      <TextBlock VerticalAlignment="Center" FontWeight="SemiBold" Text="{CompiledBinding Name}" />
+                      <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{CompiledBinding Created}" />
+                      <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="{CompiledBinding Stateful}" />
+                      <TextBlock Grid.Column="3" VerticalAlignment="Center" Text="{CompiledBinding Size}" />
+                      <TextBlock Grid.Column="4" VerticalAlignment="Center" Text="{CompiledBinding Expires}" />
+                      <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                        <Button Classes="icon"
+                                ToolTip.Tip="Restore snapshot"
+                                CommandParameter="{CompiledBinding}"
+                                Command="{CompiledBinding $parent[Window].((vm:ContainerViewModel)DataContext).RestoreSnapshotCommand}">
+                          <PathIcon Classes="icon" Data="{StaticResource IconRewind}" />
+                        </Button>
+                        <Button Classes="icon"
+                                ToolTip.Tip="Delete snapshot"
+                                CommandParameter="{CompiledBinding}"
+                                Command="{CompiledBinding $parent[Window].((vm:ContainerViewModel)DataContext).DeleteSnapshotCommand}">
+                          <PathIcon Classes="icon danger" Data="{StaticResource IconTrash}" />
+                        </Button>
+                      </StackPanel>
+                    </Grid>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </Grid>
+          </Border>
+        </Grid>
+      </TabItem>
+
+      <TabItem Header="ACLs">
+        <Grid RowDefinitions="Auto,*" Margin="0,12,0,0">
+          <Button Classes="accent"
+                  HorizontalAlignment="Right"
+                  Command="{CompiledBinding AttachAclCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <PathIcon Classes="icon" Data="{StaticResource IconPlus}" />
+              <TextBlock Text="Attach ACL" Foreground="{DynamicResource AccentTextBrush}" />
+            </StackPanel>
+          </Button>
+
+          <Border Grid.Row="1" Classes="card" Padding="0" Margin="0,12,0,0">
+            <Grid RowDefinitions="Auto,*">
+              <Grid ColumnDefinitions="2*,*,2*,40" Margin="16,12,16,8">
+                <TextBlock Classes="label" Text="NAME" />
+                <TextBlock Grid.Column="1" Classes="label" Text="RULES" />
+                <TextBlock Grid.Column="2" Classes="label" Text="USED BY" />
+                <TextBlock Grid.Column="3" Classes="label" Text="" />
+              </Grid>
+
+              <ListBox Grid.Row="1"
+                       Padding="0,0,0,8"
+                       ItemsSource="{CompiledBinding AttachedAcls}">
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:AclItem">
+                    <Grid ColumnDefinitions="2*,*,2*,40">
+                      <TextBlock VerticalAlignment="Center" FontWeight="SemiBold" Text="{CompiledBinding Name}" />
+                      <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{CompiledBinding RuleCount}" />
+                      <TextBlock Grid.Column="2" VerticalAlignment="Center" Classes="subtle" Text="{CompiledBinding UsedBy}" TextTrimming="CharacterEllipsis" />
+                      <Button Grid.Column="3"
+                              Classes="icon"
+                              VerticalAlignment="Center"
+                              ToolTip.Tip="Detach ACL"
+                              CommandParameter="{CompiledBinding}"
+                              Command="{CompiledBinding $parent[Window].((vm:ContainerViewModel)DataContext).DetachAclCommand}">
+                        <PathIcon Classes="icon danger" Data="{StaticResource IconTrash}" />
+                      </Button>
+                    </Grid>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </Grid>
+          </Border>
+        </Grid>
+      </TabItem>
+
+      <TabItem Header="Applications">
+        <Grid RowDefinitions="Auto,*" Margin="0,12,0,0">
+          <Grid ColumnDefinitions="Auto,*">
+            <Button Classes="accent" Content="Export" Command="{CompiledBinding ExportApplicationCommand}" />
+            <TextBox Grid.Column="1"
+                     Margin="8,0,0,0"
+                     PlaceholderText="Search"
+                     Text="{CompiledBinding ApplicationSearch, Mode=TwoWay}" />
+          </Grid>
+
+          <Border Grid.Row="1" Classes="card" Padding="0" Margin="0,12,0,0">
+            <ListBox Padding="0,6"
+                     ItemsSource="{CompiledBinding Applications}"
+                     SelectedItem="{CompiledBinding SelectedApplication, Mode=TwoWay}" />
+          </Border>
+        </Grid>
+      </TabItem>
+
+      <TabItem Header="Binaries">
+        <Grid RowDefinitions="Auto,*" Margin="0,12,0,0">
+          <Grid ColumnDefinitions="Auto,*">
+            <Button Classes="accent" Content="Export" Command="{CompiledBinding ExportBinaryCommand}" />
+            <TextBox Grid.Column="1"
+                     Margin="8,0,0,0"
+                     PlaceholderText="Search"
+                     Text="{CompiledBinding BinarySearch, Mode=TwoWay}" />
+          </Grid>
+
+          <Border Grid.Row="1" Classes="card" Padding="0" Margin="0,12,0,0">
+            <ListBox Padding="0,6"
+                     ItemsSource="{CompiledBinding Binaries}"
+                     SelectedItem="{CompiledBinding SelectedBinary, Mode=TwoWay}" />
+          </Border>
+        </Grid>
+      </TabItem>
+
+      <TabItem Header="Launch">
+        <Grid RowDefinitions="Auto,Auto,Auto,*" Margin="0,12,0,0">
+          <TextBox Text="{CompiledBinding LaunchCommand, Mode=TwoWay}"
+                   PlaceholderText="Command, e.g. /usr/bin/uname"
+                   Margin="0,0,0,8" />
+          <TextBox Grid.Row="1"
+                   Text="{CompiledBinding LaunchArgs, Mode=TwoWay}"
+                   PlaceholderText="Arguments, separated by spaces"
+                   Margin="0,0,0,8" />
+          <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="16">
+            <CheckBox Content="Wait for exit"
+                      VerticalAlignment="Center"
+                      IsChecked="{CompiledBinding WaitForExit, Mode=TwoWay}" />
+            <Button Classes="accent" Content="Run" Command="{CompiledBinding RunCommand}" />
+          </StackPanel>
+          <TextBox Grid.Row="3"
+                   Margin="0,12,0,0"
+                   IsReadOnly="True"
+                   AcceptsReturn="True"
+                   TextWrapping="NoWrap"
+                   FontFamily="{StaticResource MonoFont}"
+                   Text="{CompiledBinding LaunchOutput, Mode=OneWay}" />
+        </Grid>
+      </TabItem>
+
+    </TabControl>
+
+    <Border Grid.Row="2"
+            Classes="card"
+            Margin="0,16,0,0"
+            IsVisible="{CompiledBinding HasStatus}">
+      <TextBlock TextWrapping="Wrap"
+                 Text="{CompiledBinding StatusText}"
+                 Classes.error="{CompiledBinding StatusIsError}" />
+    </Border>
+  </Grid>
+</Window>
