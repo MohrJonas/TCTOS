@@ -2,7 +2,8 @@ namespace TCTOS.Operations;
 
 public static class ProcessEnvironment
 {
-    public static Dictionary<string, string> CaptureCurrent()
+    // TODO: Use IEnvironmentVariableProvider instead
+    public static Dictionary<string, string> GetCurrentEnvironment()
     {
         Dictionary<string, string> vars = [];
         var rawVars = Environment.GetEnvironmentVariables();

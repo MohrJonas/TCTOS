@@ -246,7 +246,9 @@ public sealed class MainViewModel : DaemonViewModel
             Features = request.Features.ToArray(),
             Color = request.Color,
             Uid = Daemon.CallerUid,
-            Gid = Daemon.CallerGid
+            Gid = Daemon.CallerGid,
+            Privileged = request.Privileged,
+            DiskSize = request.DiskSize
         });
         if (result.Error is not null) return result.Error;
 

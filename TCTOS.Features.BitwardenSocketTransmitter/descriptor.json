@@ -1,0 +1,6 @@
+{
+    "name": "bitwarden-socket-transmitter",
+    "description": "Source for a bitwarden ssh socket",
+    "conflicts": ["bitwarden-socket-receiver"],
+    "depends": []
+}

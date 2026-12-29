@@ -21,4 +21,7 @@ public sealed record LaunchSocketMessage() : SocketMessage(SocketMessageTypes.La
 
     [JsonPropertyName("waitForExit")]
     public bool WaitForExit { init; get; } = true;
+
+    [JsonPropertyName("env")]
+    public required IDictionary<string, string> Environment { init; get; }
 }

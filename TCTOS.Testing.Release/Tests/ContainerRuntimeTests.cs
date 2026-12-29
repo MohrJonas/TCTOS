@@ -123,6 +123,7 @@ public sealed class ContainerRuntimeTests(ReleaseFixture fixture, ITestOutputHel
             ContainerName = fixture.SharedContainer,
             Command = command,
             Args = args,
+            Environment = new Dictionary<string, string>()
         };
         return await fixture.Daemon.SendAsync(message, Timeouts.Normal);
     }

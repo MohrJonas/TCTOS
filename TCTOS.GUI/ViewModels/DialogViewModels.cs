@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Net;
 using TCTOS.Abstractions;
 using TCTOS.Abstractions.Data;
 using TCTOS.Operations;
@@ -193,6 +194,8 @@ public sealed class CreateContainerDialogViewModel : DialogViewModel
     private bool _isImagePickerOpen;
     private bool _isLoadingImages;
     private string _description = "";
+    private bool _privileged = false;
+    private int _diskSize = 32;
     private Avalonia.Media.Color _pickerColor = Avalonia.Media.Color.FromRgb(0, 255, 0);
     private ColorItem _colorPreview = ColorItem.FromRgb(0, 255, 0);
 
@@ -302,6 +305,18 @@ public sealed class CreateContainerDialogViewModel : DialogViewModel
 
     public ObservableCollection<FeatureChoice> Features { get; }
 
+    public bool Privileged
+    {
+        get => _privileged;
+        set => SetProperty(ref _privileged, value);
+    }
+
+    public int DiskSize
+    {
+        get => _diskSize;
+        set => SetProperty(ref _diskSize, value);
+    }
+
     protected override string? Validate() => Build().Error;
 
     protected override async Task<bool> CommitAsync()
@@ -354,7 +369,10 @@ public sealed class CreateContainerDialogViewModel : DialogViewModel
             image,
             description.Length == 0 ? null : description,
             selected,
-            color);
+            color,
+            Privileged,
+            $"{DiskSize}GB"
+        );
         return (null, request);
     }
 

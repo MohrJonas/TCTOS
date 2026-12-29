@@ -11,7 +11,6 @@ public sealed class IncusFileSystem(ILogger<IncusFileSystem> logger, IIncusClien
     private const string HicolorThemeDirectory = "/usr/share/icons/hicolor";
     private const int MaxSymlinkHops = 16;
 
-    // Formats ImageSharp can decode, so SVG icons are skipped instead of failing later
     private static readonly HashSet<string> RasterIconExtensions = new(StringComparer.OrdinalIgnoreCase)
     {
         ".png", ".jpg", ".jpeg", ".bmp", ".gif", ".webp", ".tga", ".tif", ".tiff", ".qoi", ".pbm"
@@ -97,7 +96,6 @@ public sealed class IncusFileSystem(ILogger<IncusFileSystem> logger, IIncusClien
         return null;
     });
 
-    // Incus reports symlinks as their own type, with the link target as content, so they are followed here.
     private async Task<InstanceFileResponse?> ResolveAsync(string containerName, string containerPath)
     {
         var path = containerPath;

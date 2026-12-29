@@ -29,7 +29,7 @@ public sealed class StartContainerCommand(DiContainer container) : CommandBase("
             StartupReason = StartupReason.ManualStart,
             Gid = userInformationCollector.GetGid(),
             Uid = userInformationCollector.GetUid(),
-            Environment = ProcessEnvironment.CaptureCurrent()
+            Environment = ProcessEnvironment.GetCurrentEnvironment()
         });
 
         var response = plain

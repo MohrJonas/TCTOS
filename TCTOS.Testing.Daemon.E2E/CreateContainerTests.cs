@@ -24,7 +24,9 @@ public class CreateContainerTests : TestBase
             Features = [],
             Image = TestHelper.DefaultImageName,
             Uid = 1000,
-            Gid = 100
+            Gid = 100,
+            Privileged = false,
+            DiskSize = "2GB"
         });
         createResponse.Error.Should().BeNull();
         var listResponse = await socket.WriteAsync<Container[]>(new ListContainersSocketMessage());
@@ -49,7 +51,9 @@ public class CreateContainerTests : TestBase
             Features = [],
             Image = TestHelper.DefaultImageName,
             Uid = 1000,
-            Gid = 100
+            Gid = 100,
+            Privileged = false,
+            DiskSize = "2GB"
         });
         createResponse.Error.Should().Contain("is invalid");
     }
@@ -71,7 +75,9 @@ public class CreateContainerTests : TestBase
             Features = [],
             Image = TestHelper.DefaultImageName,
             Uid = 1000,
-            Gid = 100
+            Gid = 100,
+            Privileged = false,
+            DiskSize = "2GB"
         });
         firstCreateResponse.Error.Should().BeNull();
         var secondCreateResponse = await socket.WriteAsync(new CreateContainerSocketMessage
@@ -87,7 +93,9 @@ public class CreateContainerTests : TestBase
             Features = [],
             Image = TestHelper.DefaultImageName,
             Uid = 1000,
-            Gid = 100
+            Gid = 100,
+            Privileged = false,
+            DiskSize = "2GB"
         });
         secondCreateResponse.Error.Should().Contain("already exists");
     }

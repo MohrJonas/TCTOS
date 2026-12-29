@@ -33,6 +33,8 @@ public sealed class CreateContainerHandler(DiContainer container) : IMessageHand
             createMessage.Image,
             createMessage.Uid,
             createMessage.Gid,
+            createMessage.Privileged,
+            createMessage.DiskSize,
             logger,
             incusClient,
             provisioner,

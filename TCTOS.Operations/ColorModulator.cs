@@ -9,21 +9,20 @@ public static class ColorModulator
 {
     public static Image<Rgba32> ModulateImage(Image<Rgba32> image, Color color)
     {
-        var clonedImage = image.Clone();
-        clonedImage.Mutate(img => img.Grayscale());
-        clonedImage.ProcessPixelRows(accessor =>
+        image.Mutate(img => img.Grayscale());
+        image.ProcessPixelRows(accessor =>
         {
             for (var y = 0; y < accessor.Height; y++)
             {
                 var pixelRow = accessor.GetRowSpan(y);
                 for (var x = 0; x < pixelRow.Length; x++)
                 {
-                    pixelRow[x].R = (byte)(pixelRow[x].R * (color.Red / 255));
-                    pixelRow[x].G = (byte)(pixelRow[x].G * (color.Green / 255));
-                    pixelRow[x].B = (byte)(pixelRow[x].B * (color.Blue / 255));
+                    pixelRow[x].R = (byte)(pixelRow[x].R * color.Red / 255f);
+                    pixelRow[x].G = (byte)(pixelRow[x].G * color.Green / 255f);
+                    pixelRow[x].B = (byte)(pixelRow[x].B * color.Blue / 255f);
                 }
             }
         });
-        return clonedImage;
+        return image;
     }
 }

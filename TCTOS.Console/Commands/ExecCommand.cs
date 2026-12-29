@@ -46,7 +46,7 @@ public sealed class ExecCommand : CommandBase
             Gid = userInformationCollector.GetGid(),
             Uid = userInformationCollector.GetUid(),
             StartupReason = StartupReason.ManualStart,
-            Environment = ProcessEnvironment.CaptureCurrent()
+            Environment = ProcessEnvironment.GetCurrentEnvironment()
         });
 
         var envKey = $"{containerName}-env";

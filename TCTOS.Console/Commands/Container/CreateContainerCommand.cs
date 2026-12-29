@@ -15,13 +15,25 @@ public static class CreateContainerCommandOptions
     public static readonly Option<string> ContainerDescriptionOption = new("--description", "-d")
     {
         Description = "Description of the container",
-        DefaultValueFactory = _ => string.Empty
+        DefaultValueFactory = static _ => string.Empty
     };
 
     public static readonly Option<string[]> ContainerFeaturesOption = new("--feature", "-f")
     {
         Description = "Enable the given feature for the container",
-        DefaultValueFactory = _ => []
+        DefaultValueFactory = static _ => []
+    };
+
+    public static readonly Option<bool> ContainerPrivilegedOption = new("-p", "--privileged")
+    {
+        Description = "Make this container privileged",
+        DefaultValueFactory = static _ => false
+    };
+
+    public static readonly Option<string> ContainerDiskSizeOption = new("-d", "--disk-size")
+    {
+        Description = "Size of the root disk the container gets",
+        DefaultValueFactory = static _ => "32GB"
     };
 
     public static readonly Option<Color> ContainerColorOption = new("--color", "-c")
@@ -74,6 +86,8 @@ public sealed class CreateContainerCommand(DiContainer container) : CommandBase(
         var color = parseResult.GetRequiredValue(CreateContainerCommandOptions.ContainerColorOption);
         var enabledFeatures = parseResult.GetRequiredValue(CreateContainerCommandOptions.ContainerFeaturesOption);
         var description = parseResult.GetRequiredValue(CreateContainerCommandOptions.ContainerDescriptionOption);
+        var privileged = parseResult.GetRequiredValue(CreateContainerCommandOptions.ContainerPrivilegedOption);
+        var diskSize = parseResult.GetRequiredValue(CreateContainerCommandOptions.ContainerDiskSizeOption);
 
         var socketPath = parseResult.GetRequiredValue(SharedOptions.SocketPathOption);
 
@@ -91,7 +105,9 @@ public sealed class CreateContainerCommand(DiContainer container) : CommandBase(
             Image = image,
             Description = description,
             Uid = userInformationCollector.GetUid(),
-            Gid = userInformationCollector.GetGid()
+            Gid = userInformationCollector.GetGid(),
+            Privileged = privileged,
+            DiskSize = diskSize
         });
 
         var response = plain

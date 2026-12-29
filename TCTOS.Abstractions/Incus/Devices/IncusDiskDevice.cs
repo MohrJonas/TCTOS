@@ -14,5 +14,7 @@ public sealed record IncusDiskDevice : IIncusDevice
 
     [JsonPropertyName("source")] public string? Source { init; get; }
 
+    [JsonPropertyName("size")] public string? Size { init; get; }
+
     [JsonPropertyName("type")] public string Type => "disk";
 }

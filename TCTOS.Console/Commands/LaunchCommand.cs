@@ -4,6 +4,7 @@ using TCTOS.Abstractions;
 using TCTOS.Abstractions.Data.Messages;
 using TCTOS.Client.Common;
 using TCTOS.Common;
+using TCTOS.Operations;
 
 namespace TCTOS.Console.Commands;
 
@@ -56,7 +57,8 @@ public sealed class LaunchCommand : CommandBase
             Args = executableArguments.ToArray(),
             Gid = userInformationCollector.GetGid(),
             Uid = userInformationCollector.GetUid(),
-            WaitForExit = waitForExit
+            WaitForExit = waitForExit,
+            Environment = ProcessEnvironment.GetCurrentEnvironment()
         });
 
         if (response.Error is not null)

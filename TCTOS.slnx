@@ -1,0 +1,30 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="TCTOS.Abstractions/TCTOS.Abstractions.csproj" />
+  <Project Path="TCTOS.Client.Common/TCTOS.Client.Common.csproj" />
+  <Project Path="TCTOS.Common/TCTOS.Common.csproj" />
+  <Project Path="TCTOS.Components.Shutdown/TCTOS.Components.Shutdown.csproj" />
+  <Project Path="TCTOS.Components.Snapshot/TCTOS.Components.Snapshot.csproj" />
+  <Project Path="TCTOS.Console/TCTOS.Console.csproj" />
+  <Project Path="TCTOS.Daemon/TCTOS.Daemon.csproj" />
+  <Project Path="TCTOS.Features.Abstractions/TCTOS.Features.Abstractions.csproj" />
+  <Project Path="TCTOS.Features.BitwardenSocketReceiver/TCTOS.Features.BitwardenSocketReceiver.csproj" />
+  <Project Path="TCTOS.Features.BitwardenSocketTransmitter/TCTOS.Features.BitwardenSocketTransmitter.csproj" />
+  <Project Path="TCTOS.Features.Gpu/TCTOS.Features.Gpu.csproj" />
+  <Project Path="TCTOS.Features.KVM/TCTOS.Features.KVM.csproj" />
+  <Project Path="TCTOS.Features.Pipewire/TCTOS.Features.Pipewire.csproj" />
+  <Project Path="TCTOS.Features.Pulseaudio/TCTOS.Features.Pulseaudio.csproj" />
+  <Project Path="TCTOS.Features.Wayland/TCTOS.Features.Wayland.csproj" />
+  <Project Path="TCTOS.Features.X11/TCTOS.Features.X11.csproj" />
+  <Project Path="TCTOS.Features.X11Unsafe/TCTOS.Features.X11Unsafe.csproj" />
+  <Project Path="TCTOS.Features.YubiKey/TCTOS.Features.YubiKey.csproj" />
+  <Project Path="TCTOS.GUI/TCTOS.GUI.csproj" />
+  <Project Path="TCTOS.Impls.Local/TCTOS.Impls.Local.csproj" />
+  <Project Path="TCTOS.Operations/TCTOS.Operations.csproj" />
+  <Project Path="TCTOS.Testing.Daemon.E2E/TCTOS.Testing.Daemon.E2E.csproj" />
+  <Project Path="TCTOS.Testing.Release/TCTOS.Testing.Release.csproj" />
+</Solution>

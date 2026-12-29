@@ -24,4 +24,10 @@ public sealed record CreateContainerSocketMessage() : SocketMessage(SocketMessag
 
     [JsonPropertyName("gid")]
     public required uint Gid { init; get; }
+
+    [JsonPropertyName("diskSize")] 
+    public required string DiskSize { init; get; }
+
+    [JsonPropertyName("privileged")] 
+    public required bool Privileged { init; get; }
 }

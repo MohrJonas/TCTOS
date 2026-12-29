@@ -24,6 +24,8 @@ public static class CreateContainerOperation
         string imageName,
         uint uid,
         uint gid,
+        bool privileged,
+        string diskSize,
         ILogger logger,
         IIncusClient incusClient,
         IContainerProvisioner containerProvisioner,
@@ -61,7 +63,7 @@ public static class CreateContainerOperation
         var instanceCreated = false;
         try
         {
-            var response = await incusClient.CreateContainerAsync(new InstancesPost
+            var post = new InstancesPost
             {
                 Name = containerName,
                 Description = containerDescription,
@@ -71,7 +73,8 @@ public static class CreateContainerOperation
                         "root", new IncusDiskDevice
                         {
                             Path = "/",
-                            Pool = globalConfiguration.PoolName
+                            Pool = globalConfiguration.PoolName,
+                            Size = diskSize
                         }
                     },
                     {
@@ -94,11 +97,16 @@ public static class CreateContainerOperation
                 {
                     { "security.nesting", true },
                     { "security.protection.delete", true },
-                    { "security.guestapi", false }
+                    { "security.guestapi", false },
                 },
                 Type = "container",
                 Profiles = []
-            });
+            };
+
+            if(privileged)
+                post.Config["security.privileged"] = true;
+
+            var response = await incusClient.CreateContainerAsync(post);
 
             response.ThrowOnError();
             instanceCreated = true;
@@ -144,7 +152,6 @@ public static class CreateContainerOperation
         }
     });
 
-    // Polls the instance state until eth0 has a global-scope address, which the provisioning step needs for package downloads.
     private static async Task WaitForContainerNetworkAsync(string containerName, IIncusClient incusClient)
     {
         var stopwatch = Stopwatch.StartNew();

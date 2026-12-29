@@ -147,6 +147,8 @@ public sealed class ReleaseFixture : IAsyncLifetime
             Color = new Color { Red = 0, Green = 255, Blue = 0 },
             Uid = Host.Uid,
             Gid = Host.Gid,
+            Privileged = false,
+            DiskSize = "2GB"
         };
 
     public StartContainerSocketMessage StartMessage(string name)
@@ -181,16 +183,6 @@ public sealed class ReleaseFixture : IAsyncLifetime
 
     public RemoveFeatureSocketMessage RemoveFeatureMessage(string name, string feature)
         => new() { ContainerName = name, FeatureName = feature };
-
-    public LaunchSocketMessage LaunchMessage(string name, string command, params string[] args)
-        => new()
-        {
-            ContainerName = name,
-            Command = command,
-            Args = args,
-            Uid = Host.Uid,
-            Gid = Host.Gid,
-        };
 
     public ListExportableApplicationsMessage ListExportableMessage(string name) => new() { ContainerName = name };
 

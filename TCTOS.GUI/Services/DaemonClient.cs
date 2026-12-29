@@ -59,7 +59,7 @@ public sealed class DaemonClient
         ContainerName = containerName,
         Uid = CallerUid,
         Gid = CallerGid,
-        Environment = ProcessEnvironment.CaptureCurrent(),
+        Environment = ProcessEnvironment.GetCurrentEnvironment(),
         StartupReason = StartupReason.ManualStart
     });
 

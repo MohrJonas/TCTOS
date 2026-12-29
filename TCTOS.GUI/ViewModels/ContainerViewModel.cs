@@ -449,7 +449,8 @@ public sealed class ContainerViewModel : DaemonViewModel
             Gid = Daemon.CallerGid,
             Command = executable,
             Args = args,
-            WaitForExit = WaitForExit
+            WaitForExit = WaitForExit,
+            Environment = ProcessEnvironment.GetCurrentEnvironment()
         });
         LaunchOutput = result.Message ?? result.Error ?? "";
         Check(result.Error, "Command finished.");

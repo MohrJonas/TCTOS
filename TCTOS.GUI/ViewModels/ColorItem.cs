@@ -9,7 +9,7 @@ public sealed class ColorItem
         Red = red;
         Green = green;
         Blue = blue;
-        Brush = new SolidColorBrush(Avalonia.Media.Color.FromRgb(red, green, blue));
+        Brush = new SolidColorBrush(Color.FromRgb(red, green, blue));
     }
 
     public byte Red { get; }
